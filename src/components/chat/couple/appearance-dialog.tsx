@@ -87,7 +87,7 @@ export function AppearanceDialog({
       const blob = await prepareWallpaper(file);
       const path = await uploadAvatarFile(supabase, `users/${access.user_id}`, blob);
       await save({ wallpaper_path: path });
-      toast.success(sharedTheme ? "Wallpaper saved for your personal appearance" : "Wallpaper set");
+      toast.success("Wallpaper set");
     } catch (err) {
       reportError(err, err instanceof Error && err.message.startsWith("Please") ? err.message : "Could not set the wallpaper.");
     } finally {
@@ -120,13 +120,13 @@ export function AppearanceDialog({
 
         {allowSharedTheme && <section className="grid gap-2">
           <h3 className="text-sm font-medium">Shared theme</h3>
-          <p className="text-xs text-muted-foreground">Both people see the same colors and wallpaper. Turn off the shared theme to use your personal appearance.</p>
+          <p className="text-xs text-muted-foreground">Both people share the theme colors. Your wallpaper photo appears over the theme just for you.</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(CHAT_THEMES).map(([id, name]) => (
               <Button key={id} size="sm" variant={sharedTheme === id ? "default" : "outline"}
                 aria-pressed={sharedTheme === id} disabled={busy !== null} onClick={() => void changeSharedTheme(id)}>{name}</Button>
             ))}
-            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void changeSharedTheme(null)}>Use personal appearance</Button>}
+            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void changeSharedTheme(null)}>Turn off shared theme</Button>}
           </div>
         </section>}
         <section className="grid gap-2">

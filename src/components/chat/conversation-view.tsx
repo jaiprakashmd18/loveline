@@ -484,7 +484,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   return (
     <>
       <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", shared.theme ? `chat-theme-${shared.theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : !appearance.wallpaper_path && "chat-theme-midnight-rose")}>
-        {!shared.theme && wallpaperUrl && (
+        {wallpaperUrl && (
           <div
             aria-hidden
             className="absolute inset-0 bg-cover bg-center"
