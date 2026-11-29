@@ -24,7 +24,7 @@ import {
 } from "@/lib/data/chat";
 import { normalizeContactDetails, readVCard, type ContactDetails } from "@/lib/contact-sync";
 import { displayNameOf } from "@/lib/format";
-import { isNativeApp } from "@/lib/native";
+import { hasNativeContactPicker, isNativeApp, pickNativeContacts } from "@/lib/native";
 import { cn } from "@/lib/utils";
 import type { DirectoryEntry } from "@/types/app";
 
@@ -104,7 +104,7 @@ function PeoplePicker({
 
   useEffect(() => {
     const picker = (navigator as Navigator & { contacts?: { select?: unknown } }).contacts;
-    Promise.resolve().then(() => setCanPickContacts(typeof picker?.select === "function"));
+    Promise.resolve().then(() => setCanPickContacts(hasNativeContactPicker() || typeof picker?.select === "function"));
   }, []);
 
   async function syncContacts(readContacts: () => Promise<ContactDetails[]>) {
@@ -223,9 +223,13 @@ function PeoplePicker({
       />
       <div className="flex flex-wrap gap-2">
         {canPickContacts && <Button type="button" variant="outline" disabled={pending !== null} onClick={() => {
+          if (hasNativeContactPicker()) {
+            void syncContacts(pickNativeContacts);
+            return;
+          }
           const picker = (navigator as Navigator & { contacts: { select: (fields: string[], options: { multiple: boolean }) => Promise<ContactDetails[]> } }).contacts;
           void syncContacts(() => picker.select(["email", "tel"], { multiple: true }));
-        }}>Sync phone contacts</Button>}
+        }}>Sync contacts</Button>}
         <Button type="button" variant="outline" disabled={pending !== null} onClick={() => importInput.current?.click()}>Import contacts (.vcf)</Button>
         <input ref={importInput} type="file" accept=".vcf,text/vcard,text/x-vcard" multiple aria-label="Import vCard contacts" className="hidden" onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
