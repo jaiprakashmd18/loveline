@@ -44,3 +44,22 @@ it("sends a fictional prompt only after the Plus quota is recorded", async () =>
   expect(rpc).toHaveBeenCalledWith("use_reply_coach");
   expect(JSON.parse(provider.mock.calls[0]?.[1]?.body ?? "{}").contents?.[0]?.parts?.[0]?.text).toBe("I waited for your call last night. Were you busy?");
 });
+
+it("tries the alternate model on a model lookup failure and reports provider rate limits", async () => {
+  vi.stubEnv("REPLY_COACH_ENABLED", "1");
+  vi.stubEnv("GEMINI_API_KEY", "test-key");
+  vi.stubEnv("GEMINI_REPLY_MODEL", undefined);
+  access.mockResolvedValue({ is_active: true, is_plus: true });
+  rpc.mockResolvedValue({ data: 49, error: null });
+  const provider = vi.fn().mockResolvedValueOnce(new Response(null, { status: 404 }))
+    .mockResolvedValueOnce(new Response(null, { status: 429 }));
+  vi.stubGlobal("fetch", provider);
+  const result = await POST(request({ example: "reconnect" }));
+  expect(result.status).toBe(429);
+  expect((await result.json()).error.code).toBe("gemini_quota");
+  expect(provider.mock.calls.map(call => call[0])).toEqual([
+    expect.stringContaining("gemini-3.1-flash-lite"),
+    expect.stringContaining("gemini-2.5-flash-lite"),
+  ]);
+  expect(rpc).toHaveBeenCalledTimes(1);
+});
