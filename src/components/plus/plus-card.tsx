@@ -195,7 +195,7 @@ export function PlusCard() {
             <div className="flex flex-wrap gap-2">
               {canPayHere && plusPayment.razorpay && (
                 <Button onClick={() => void payRazorpay()} disabled={busy !== null}>
-                  {busy === "rz" ? <Spinner /> : <Smartphone />} Pay once with Razorpay
+                  {busy === "rz" ? <Spinner /> : <Smartphone />} Pay {plusPayment.razorpayPrice} once with Razorpay
                 </Button>
               )}
               {canPayHere && plusPayment.stripe && (

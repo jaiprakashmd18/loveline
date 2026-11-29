@@ -11,7 +11,7 @@ interface AppContextValue {
   access: Access;
   settings: AppSettings | null;
   supabase: SupabaseClient;
-  plusPayment: { stripe: boolean; razorpay: boolean };
+  plusPayment: { stripe: boolean; razorpay: boolean; razorpayPrice: string };
   /** Shows a toast, or routes to the unauthorized screen if access was revoked. */
   reportError: (error: unknown, fallback?: string) => void;
 }

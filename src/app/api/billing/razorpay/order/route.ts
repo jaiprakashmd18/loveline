@@ -1,4 +1,5 @@
 import { AppError, handleRouteError, logServerError } from "@/lib/errors";
+import { razorpayPrice } from "@/lib/razorpay-price.server";
 import { requireBillingMember } from "@/lib/billing-access.server";
 
 export const runtime = "nodejs";
@@ -23,8 +24,7 @@ export async function POST(request: Request) {
 
     const { user_id: userId, email } = await requireBillingMember(request, true);
 
-    const amount = Math.max(100, Number(process.env.RAZORPAY_AMOUNT) || 39900);
-    const currency = (process.env.RAZORPAY_CURRENCY || "INR").toUpperCase();
+    const { amount, currency } = razorpayPrice();
 
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
     const res = await fetch("https://api.razorpay.com/v1/orders", {

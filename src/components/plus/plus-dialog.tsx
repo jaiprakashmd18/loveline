@@ -87,9 +87,10 @@ export function PlusDialog({
           <div className="grid gap-2">
             {canPayHere && plusPayment.razorpay && (
               <Button size="lg" onClick={() => void payRazorpay()} disabled={busy !== null}>
-                {busy === "rz" ? <Spinner /> : <Smartphone />} Pay once with Razorpay
+                {busy === "rz" ? <Spinner /> : <Smartphone />} Pay {plusPayment.razorpayPrice} once with Razorpay
               </Button>
             )}
+            {canPayHere && plusPayment.razorpay && <p className="text-center text-xs text-muted-foreground">One payment unlocks the couple pack for both partners in your shared chat.</p>}
             {canPayHere && plusPayment.stripe && (
               <Button
                 size="lg"

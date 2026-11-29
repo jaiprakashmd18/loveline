@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppLockGate } from "@/components/app-lock/app-lock-gate";
 import { AppProvider } from "@/components/app-provider";
 import { getSettings, requireActiveUser } from "@/lib/access";
+import { razorpayPriceLabel } from "@/lib/razorpay-price.server";
 import { LOCK_COOKIE } from "@/lib/app-lock";
 
 // Every page in this group requires an ACTIVE allowlisted user, checked
@@ -16,6 +17,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   // page never shows messages before the lock screen appears.
   const lockCookie = (await cookies()).get(LOCK_COOKIE)?.value === "1";
   const plusPayment = {
+    razorpayPrice: razorpayPriceLabel(),
     stripe: Boolean(process.env.NEXT_PUBLIC_STRIPE_ENABLED === "1" &&
       process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID),
     razorpay: Boolean((process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&

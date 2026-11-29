@@ -33,7 +33,7 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
       const result = signup
         ? await auth.signUp({ email, password, options: { emailRedirectTo: callback.href } })
         : await auth.resetPasswordForEmail(email, { redirectTo: callback.href });
-      if (result.error && (signup || result.error.status === 429 || (result.error.status ?? 0) >= 500)) {
+      if (result.error && (signup || result.error.status === 429 || (result.error.status ?? 0) >= 500 || !result.error.status)) {
         setError(result.error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
           : signup ? "Could not create an account. Check your password or try signing in."
           : "Could not send a reset link. Try again later.");

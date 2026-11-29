@@ -14,6 +14,7 @@ import { emailSchema } from "@/lib/validation";
 
 const ERRORS: Record<string, string> = {
   not_authorized: "This Google account couldn’t sign in to Loveline.",
+  google_denied: "Google did not complete sign-in. Try another Google account or sign in with your email.",
   restart: "This sign-in expired or started in a different browser. Start again and finish in the same browser.",
   no_access: "Access for this account is currently disabled. Contact the administrator.",
   failed: "Sign-in didn't complete. Please try again.",

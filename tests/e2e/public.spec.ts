@@ -67,3 +67,14 @@ test("shows the public homepage and lets visitors open public sign-up", async ({
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
 });
+
+test("partner invite continues to sign-up without exposing the token on login", async ({ page }) => {
+  await page.goto("/join/919da5d7-7306-4f85-ae92-e6b04e2ae562");
+  await expect(page).toHaveURL(/\/join\/accept$/);
+  await page.getByRole("link", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByRole("link", { name: "Back to sign in" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  const cookie = (await page.context().cookies()).find(cookie => cookie.name === "loveline-partner-invite");
+  expect(cookie?.httpOnly).toBe(true);
+});

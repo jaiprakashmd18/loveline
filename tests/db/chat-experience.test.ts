@@ -66,3 +66,16 @@ it("only signals an active direct-chat peer", async () => {
   await expect(asUser(outsider.id, signal, [chat, "voice"])).rejects.toThrow(/direct chat/);
   await expect(asUser(a.id, signal, [chat, "other"])).rejects.toThrow(/Invalid call/);
 });
+
+it("only the invitee can use a partner link to request a chat", async () => {
+  const inviter = await createUser();
+  const invitee = await createUser();
+  const outsider = await createUser();
+  await asUser(inviter.id, "select public.invite_contact($1)", [invitee.email]);
+  const [{ id }] = await asUser<{ id: string }>(inviter.id, "select id from public.invitations where email = $1", [invitee.email]);
+  const accept = "select * from public.accept_partner_invite($1)";
+  await expect(asUser(outsider.id, accept, [id])).rejects.toThrow(/invitation is unavailable/);
+  expect(await asUser(invitee.id, accept, [id])).toEqual([{ chat_id: null, request_status: "pending" }]);
+  expect(await asUser(inviter.id, "select id from public.incoming_direct_requests()")).toHaveLength(1);
+  expect(await asUser(invitee.id, "select id from public.list_conversations()")).toEqual([]);
+});

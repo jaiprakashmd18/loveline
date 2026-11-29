@@ -336,13 +336,13 @@ function PeoplePicker({
 }
 
 /** The message to pass on to the person you invited. */
-function inviteMessage(email: string) {
-  const url = window.location.origin;
+function inviteMessage(email: string, path = "/") {
+  const url = new URL(path, window.location.origin).href;
   return `I invited you to Loveline, our private chat app. Open ${url} and create an account or sign in using ${email}.`;
 }
 
-async function shareInvite(email: string) {
-  const text = inviteMessage(email);
+async function shareInvite(email: string, path?: string) {
+  const text = inviteMessage(email, path);
   try {
     if (isNativeApp()) {
       const { Share } = await import("@capacitor/share");
@@ -371,7 +371,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<(InviteResult & { email: string; emailSent: boolean }) | null>(null);
+  const [result, setResult] = useState<(InviteResult & { email: string; emailSent: boolean; invitePath: string }) | null>(null);
   const [pending, setPending] = useState<Array<{ email: string; created_at: string }> | null>(null);
 
   const loadPending = useCallback(() => {
@@ -427,7 +427,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
         <div role="status" className="grid gap-3 rounded-2xl bg-primary/10 p-4 text-sm">
           {result.status === "connected" ? (
             <p>
-              <strong>{result.display_name ?? result.email}</strong> is already on Loveline.{result.emailSent ? " We emailed your invitation." : ""} Sync or import your contacts to find them in New chat.
+              <strong>{result.display_name ?? result.email}</strong> is already on Loveline.{result.emailSent ? " We emailed your invitation." : " Share the link to invite them to chat."}
             </p>
           ) : (
             <>
@@ -435,7 +435,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
                 <strong>{result.email}</strong>{result.emailSent ? " was emailed your invitation." : " can join. If no email arrived, share the invitation link below."}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => void shareInvite(result.email)}>
+                <Button size="sm" onClick={() => void shareInvite(result.email, result.invitePath)}>
                   <Share2 /> Share invite
                 </Button>
                 <Button
@@ -443,7 +443,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
                   variant="outline"
                   onClick={() =>
                     void navigator.clipboard
-                      .writeText(inviteMessage(result.email))
+                      .writeText(inviteMessage(result.email, result.invitePath))
                       .then(() => toast.success("Invite message copied"))
                       .catch(() => toast.error("Couldn't copy"))
                   }
@@ -453,6 +453,9 @@ function InviteForm({ onDone }: { onDone: () => void }) {
               </div>
             </>
           )}
+          {result.status === "connected" && <Button size="sm" onClick={() => void shareInvite(result.email, result.invitePath)}>
+            <Share2 /> Share invite
+          </Button>}
           <Button size="sm" variant="ghost" className="justify-self-start" onClick={onDone}>
             Back to contacts
           </Button>

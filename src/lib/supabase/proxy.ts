@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PARTNER_INVITE_COOKIE } from "@/lib/partner-invite";
 import { getPublicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/privacy", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/webhooks"];
+const PUBLIC_PATHS = ["/join", "/login", "/signup", "/forgot-password", "/privacy", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/webhooks"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -44,6 +45,15 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  if (signedIn && pathname === "/chat" && request.cookies.has(PARTNER_INVITE_COOKIE)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/join/accept";
+    url.search = "";
+    const redirect = NextResponse.redirect(url);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
   if (signedIn && pathname === "/login") {

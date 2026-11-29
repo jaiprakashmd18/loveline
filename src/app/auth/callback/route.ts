@@ -27,7 +27,10 @@ export async function GET(request: NextRequest) {
   };
 
   const providerError = url.searchParams.get("error_description") ?? url.searchParams.get("error");
-  if (providerError) return toLogin(reasonFor(providerError));
+  if (providerError) {
+    const reason = reasonFor(providerError);
+    return toLogin(reason === "failed" && url.searchParams.get("error") === "access_denied" ? "google_denied" : reason);
+  }
 
   const code = url.searchParams.get("code");
   if (!code) return toLogin("failed");

@@ -20,6 +20,12 @@ export async function POST(request: Request) {
       throw error;
     });
 
+    const { data: invitation, error: linkError } = await supabase.from("invitations")
+      .select("id").eq("email", address).single<{ id: string }>();
+    if (linkError) throw linkError;
+    const invitePath = `/join/${invitation.id}`;
+    const inviteUrl = `https://www.loveline.space${invitePath}`;
+
     let emailSent = false;
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.INVITE_FROM_EMAIL;
@@ -32,7 +38,7 @@ export async function POST(request: Request) {
             headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
             body: JSON.stringify({
               from, to: [address], subject: "You’re invited to Loveline",
-              text: "Someone invited you to join them on Loveline. Open https://www.loveline.space to create an account or sign in.",
+              text: `Someone invited you to chat on Loveline. Open ${inviteUrl} and sign in with this email.`,
             }),
             signal: AbortSignal.timeout(8000),
           });
@@ -42,7 +48,7 @@ export async function POST(request: Request) {
         }
       }
     }
-    return Response.json({ ...invite, emailSent });
+    return Response.json({ ...invite, emailSent, invitePath });
   } catch (error) {
     return handleRouteError("invitations", error);
   }
