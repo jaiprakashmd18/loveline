@@ -24,8 +24,8 @@ export default async function AcceptInvite({ searchParams }: PageProps<"/join/ac
           : <p>Create an account or sign in with the email your partner invited.</p>}
         {hasInvite && active ? (
           <form action={respondToPartnerInvite} className="flex flex-wrap gap-2">
-            <Button name="decision" value="accept">Send chat request</Button>
-            <Button name="decision" value="later" variant="outline">Skip for now</Button>
+            <Button type="submit" name="decision" value="accept">Send chat request</Button>
+            <Button type="submit" name="decision" value="later" variant="outline">Skip for now</Button>
           </form>
         ) : hasInvite ? (
           <div className="flex flex-wrap gap-2">
