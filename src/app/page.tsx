@@ -46,7 +46,7 @@ export default async function Home() {
 
       <main id="main">
         <section className={styles.hero}>
-          <div>
+          <div className={styles.heroCopy}>
             <h1>A little space<br className={styles.desktopLink} /> <em>for two.</em></h1>
             <p>Private chats, shared memories, and letters for the moments you miss each other.</p>
             <div className={styles.actions}>
@@ -57,6 +57,8 @@ export default async function Home() {
             </div>
           </div>
           <figure className={styles.preview}>
+            <Heart aria-hidden="true" className={styles.previewHeart} />
+            <Sparkles aria-hidden="true" className={styles.previewSparkle} />
             <div className={styles.phone}>
               <div className={styles.phoneHeader}><span><Heart size={20} fill="currentColor" /></span><strong>Our chat</strong></div>
               <div className={styles.messages}>
@@ -65,7 +67,7 @@ export default async function Home() {
                 <p>Just got in. Miss you already.</p>
                 <p>Open the letter I left you 💌</p>
               </div>
-              <div className={styles.compose}>Message <Heart size={17}/></div>
+              <div className={styles.compose}>Message <Heart size={17} /></div>
             </div>
             <figcaption>Illustrated chat preview</figcaption>
           </figure>

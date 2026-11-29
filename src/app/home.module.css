@@ -116,3 +116,94 @@
   .desktopLink { display: none; }
   .features { grid-template-columns: 1fr; }
 }
+
+/* Keep the product preview in focus with a warm, diffused backdrop. */
+.site {
+  background:
+    radial-gradient(ellipse 55rem 39rem at 62% 9rem, #39182d, transparent 75%),
+    #150d14;
+}
+
+.header { border-bottom: 1px solid #f5a8bf24; }
+.hero h1 { text-wrap: balance; }
+.hero em { text-shadow: 0 0 2.5rem #f080aa57; }
+.primary { box-shadow: 0 .45rem 1.65rem #e275a135; }
+
+.preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 48% 44%, #833558, transparent 68%),
+    linear-gradient(150deg, #3d203b 0%, #211424 78%);
+}
+
+.preview::before, .preview::after {
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  width: 92%;
+  aspect-ratio: 1;
+  border: 1px solid #f8b0c632;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg) scaleY(.73);
+  content: "";
+}
+
+.preview::after {
+  width: 112%;
+  border-color: #f8b0c61c;
+  transform: translate(-50%, -50%) rotate(-24deg) scaleY(.78);
+}
+
+.previewHeart, .previewSparkle {
+  position: absolute;
+  z-index: -1;
+  color: #ffb2cbb0;
+}
+
+.previewHeart { top: 18%; left: 9%; width: 2rem; height: 2rem; transform: rotate(-15deg); }
+.previewSparkle { right: 9%; bottom: 21%; width: 1.5rem; height: 1.5rem; }
+
+.phone {
+  background: linear-gradient(165deg, #281826, #1b111c 72%);
+  box-shadow: 0 1.4rem 3rem #140915aa, inset 0 1px #f8b0c631;
+}
+
+.feature {
+  background: linear-gradient(155deg, #352032, #221620);
+}
+
+.feature svg {
+  box-sizing: content-box;
+  padding: .52rem;
+  border-radius: .85rem;
+  background: #f5a8bf16;
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heart-sway {
+  from { transform: translateY(0) rotate(-15deg); }
+  50% { transform: translateY(-.45rem) rotate(-6deg); }
+  to { transform: translateY(0) rotate(-15deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy, .preview { animation: arrive .65s ease-out both; }
+  .preview { animation-delay: .09s; }
+  .messages p { animation: arrive .42s ease-out both; }
+  .messages p:nth-of-type(1) { animation-delay: .25s; }
+  .messages p:nth-of-type(2) { animation-delay: .54s; }
+  .messages p:nth-of-type(3) { animation-delay: .83s; }
+  .previewHeart { animation: heart-sway 2s .35s ease-in-out 2; }
+  .primary, .feature { transition: transform .2s, border-color .2s, background-color .2s; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary:hover, .feature:hover { transform: translateY(-.2rem); }
+  .feature:hover { border-color: #a46583; }
+}
