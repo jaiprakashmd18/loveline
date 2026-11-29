@@ -127,3 +127,16 @@ export async function payWithRazorpay(): Promise<PayResult> {
     rzp.open();
   });
 }
+
+
+export async function startRazorpayMonthly(): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const response = await fetch("/api/billing/razorpay/subscription", { method: "POST" });
+    const result = await response.json();
+    if (!response.ok || !result.url) return { ok: false, message: result.error?.message ?? "Monthly checkout is unavailable." };
+    window.location.assign(result.url);
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Couldn’t open Razorpay. Try again." };
+  }
+}

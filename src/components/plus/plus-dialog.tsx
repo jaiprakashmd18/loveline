@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { isNativeApp } from "@/lib/native";
-import { PLUS_FEATURES, PLUS_NAME, startSubscribe } from "@/lib/plus";
-import { payWithRazorpay } from "@/lib/razorpay";
+import { PLUS_FEATURES, PLUS_NAME } from "@/lib/plus";
+import { startRazorpayMonthly, payWithRazorpay } from "@/lib/razorpay";
 
 /**
  * The paywall. Shows what Loveline Plus unlocks and a Subscribe button.
@@ -28,7 +28,7 @@ export function PlusDialog({
 }) {
   const { access, plusPayment } = useApp();
   const router = useRouter();
-  const [busy, setBusy] = useState<"rz" | "stripe" | null>(null);
+  const [busy, setBusy] = useState<"rz" | "monthly" | null>(null);
   const native = isNativeApp();
   const canPayHere = !native;
 
@@ -46,8 +46,8 @@ export function PlusDialog({
   }
 
   async function subscribe() {
-    setBusy("stripe");
-    const result = await startSubscribe();
+    setBusy("monthly");
+    const result = await startRazorpayMonthly();
     setBusy(null);
     if (!result.ok) toast(result.message);
   }
@@ -91,21 +91,21 @@ export function PlusDialog({
               </Button>
             )}
             {canPayHere && plusPayment.razorpay && <p className="text-center text-xs text-muted-foreground">One payment unlocks the couple pack for both partners in your shared chat.</p>}
-            {canPayHere && plusPayment.stripe && (
+            {canPayHere && plusPayment.razorpayMonthly && (
               <Button
                 size="lg"
                 variant={plusPayment.razorpay ? "outline" : "default"}
                 onClick={() => void subscribe()}
                 disabled={busy !== null}
               >
-                {busy === "stripe" ? <Spinner /> : <CreditCard />} Subscribe monthly
+                {busy === "monthly" ? <Spinner /> : <CreditCard />} Subscribe monthly with Razorpay
               </Button>
             )}
             <p className="rounded-2xl bg-muted/60 p-3 text-center text-sm text-muted-foreground">
               {native
                 ? "Open Loveline in your web browser to see payment options."
-                : plusPayment.stripe
-                  ? "Monthly checkout shows your local price where available, plus renewal terms."
+                : plusPayment.razorpayMonthly
+                  ? "Razorpay shows your monthly price and renewal terms before you pay."
                   : plusPayment.razorpay ? "Checkout shows the final price." : "Online checkout is currently unavailable."}
               {" "}The Loveline owner can also grant Plus for free.
             </p>

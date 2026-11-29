@@ -1,4 +1,5 @@
 import { isPaidRazorpayOrder, parseRazorpayWebhook, verifyRazorpayWebhookSignature } from "@/lib/billing.server";
+import { applyRazorpayMonthly } from "@/lib/razorpay-monthly.server";
 import { logServerError } from "@/lib/errors";
 import { getSupabaseServiceClient } from "@/lib/supabase/admin";
 
@@ -13,11 +14,22 @@ export async function POST(request: Request) {
     return new Response("Bad signature", { status: 400 });
   }
 
-  let event: { event?: string; payload?: { payment?: { entity?: { order_id?: string } }; order?: { entity?: { id?: string } } } };
+  let event: { event?: string; payload?: { subscription?: { entity?: { id?: string } }; payment?: { entity?: { order_id?: string } }; order?: { entity?: { id?: string } } } };
   try {
     event = JSON.parse(payload);
   } catch {
     return new Response("Bad payload", { status: 400 });
+  }
+  if (event?.event?.startsWith("subscription.")) {
+    const id = event.payload?.subscription?.entity?.id;
+    if (!id || !/^sub_[A-Za-z0-9]+$/.test(id)) return new Response("Missing subscription", { status: 400 });
+    try {
+      await applyRazorpayMonthly(id);
+      return Response.json({ ok: true });
+    } catch (error) {
+      logServerError("webhooks/razorpay/monthly", error);
+      return new Response("Apply failed", { status: 500 });
+    }
   }
   if (event?.event !== "payment.captured" && event?.event !== "order.paid") {
     return Response.json({ ok: true, ignored: true });

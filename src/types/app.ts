@@ -23,7 +23,7 @@ export interface SubscriptionState {
   status: "active" | "trialing" | "past_due" | "canceled" | "inactive";
   current_period_end: string | null;
   cancel_at_period_end: boolean;
-  source: "stripe" | "apple" | "google" | "admin" | null;
+  source: "razorpay" | "stripe" | "apple" | "google" | "admin" | null;
 }
 
 export interface AppSettings {

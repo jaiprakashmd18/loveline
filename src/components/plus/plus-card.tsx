@@ -13,8 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDateTime } from "@/lib/format";
 import { isNativeApp } from "@/lib/native";
-import { PLUS_NAME, startSubscribe } from "@/lib/plus";
-import { payWithRazorpay } from "@/lib/razorpay";
+import { PLUS_NAME } from "@/lib/plus";
+import { startRazorpayMonthly, payWithRazorpay } from "@/lib/razorpay";
 import type { SubscriptionState } from "@/types/app";
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ export function PlusCard() {
   const router = useRouter();
   const [sub, setSub] = useState<SubscriptionState | null>(null);
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState<"rz" | "stripe" | null>(null);
+  const [busy, setBusy] = useState<"rz" | "monthly" | "cancel" | null>(null);
   const canPayHere = !isNativeApp();
   // True while finishing a just-completed checkout (confirming the payment).
   const [activating, setActivating] = useState(false);
@@ -144,10 +144,26 @@ export function PlusCard() {
   }
 
   async function subscribe() {
-    setBusy("stripe");
-    const result = await startSubscribe();
+    setBusy("monthly");
+    const result = await startRazorpayMonthly();
     setBusy(null);
     if (!result.ok) toast(result.message);
+  }
+
+  async function cancelRenewal() {
+    if (!window.confirm("Stop your monthly renewal? Plus stays active through your paid period.")) return;
+    setBusy("cancel");
+    try {
+      const response = await fetch("/api/billing/razorpay/subscription/cancel", { method: "POST" });
+      if (!response.ok) throw new Error("Cancellation failed");
+      toast.success("Renewal canceled.");
+      load();
+      router.refresh();
+    } catch {
+      toast.error("Could not cancel renewal. Try again.");
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
@@ -178,6 +194,11 @@ export function PlusCard() {
                   ? `Renews on ${formatDateTime(sub.current_period_end)}.`
                   : "No end date."}
             </p>
+            {sub.source === "razorpay" && sub.current_period_end && !sub.cancel_at_period_end && (
+              <Button variant="outline" disabled={busy !== null} onClick={() => void cancelRenewal()}>
+                {busy === "cancel" && <Spinner />} Cancel renewal
+              </Button>
+            )}
             {sub.source === "admin" && (
               <p className="text-xs text-muted-foreground">An administrator can manage this free grant.</p>
             )}
@@ -198,13 +219,13 @@ export function PlusCard() {
                   {busy === "rz" ? <Spinner /> : <Smartphone />} Pay {plusPayment.razorpayPrice} once with Razorpay
                 </Button>
               )}
-              {canPayHere && plusPayment.stripe && (
+              {canPayHere && plusPayment.razorpayMonthly && (
                 <Button
                   variant={plusPayment.razorpay ? "outline" : "default"}
                   onClick={() => void subscribe()}
                   disabled={busy !== null}
                 >
-                  {busy === "stripe" ? <Spinner /> : <CreditCard />} Subscribe monthly
+                  {busy === "monthly" ? <Spinner /> : <CreditCard />} Subscribe monthly with Razorpay
                 </Button>
               )}
               <Button variant="ghost" onClick={() => setOpen(true)}>
@@ -213,7 +234,7 @@ export function PlusCard() {
             </div>
             <p className="text-sm text-muted-foreground">
               {!canPayHere ? "Open Loveline in your browser to see payment options. " :
-                plusPayment.stripe ? "Monthly checkout shows your local price where available, plus renewal terms. " :
+                plusPayment.razorpayMonthly ? "Razorpay shows your monthly price and renewal terms before you pay. " :
                   !plusPayment.razorpay ? "Online checkout is currently unavailable. " : ""}
               The Loveline owner can also grant Plus for free.
             </p>

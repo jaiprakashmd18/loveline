@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AppLockGate } from "@/components/app-lock/app-lock-gate";
 import { AppProvider } from "@/components/app-provider";
 import { getSettings, requireActiveUser } from "@/lib/access";
-import { monthlyPlusConfigured } from "@/lib/monthly-plus.server";
+import { razorpayMonthlyConfigured } from "@/lib/razorpay-monthly.server";
 import { razorpayPriceLabel } from "@/lib/razorpay-price.server";
 import { LOCK_COOKIE } from "@/lib/app-lock";
 
@@ -19,8 +19,8 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const lockCookie = (await cookies()).get(LOCK_COOKIE)?.value === "1";
   const plusPayment = {
     razorpayPrice: razorpayPriceLabel(),
-    stripe: monthlyPlusConfigured(),
-    razorpay: !monthlyPlusConfigured() && Boolean((process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&
+    razorpayMonthly: razorpayMonthlyConfigured(),
+    razorpay: !razorpayMonthlyConfigured() && Boolean((process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) &&
       process.env.RAZORPAY_KEY_SECRET),
   };
   return (

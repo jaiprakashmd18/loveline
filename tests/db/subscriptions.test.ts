@@ -120,3 +120,21 @@ it("rejects free grants and gift creation from another administrator", async () 
   const [gift] = await asUser<{ code: string }>(owner.id, "select public.admin_create_plus_gift(30, 7) as code");
   expect(gift.code).toMatch(/^[a-f0-9]{32}$/);
 });
+
+it("reserves a single Razorpay checkout and preserves paid lifetime access", async () => {
+  const member = await createUser();
+  const attempt = randomUUID();
+  const reserve = "select * from public.reserve_razorpay_monthly($1,$2)";
+  const reserved = await asUser<{ attempt: string }>(null, reserve, [member.id, attempt], "service_role");
+  expect(reserved[0]?.attempt).toBe(attempt);
+  const repeat = await asUser<{ attempt: string }>(null, reserve, [member.id, randomUUID()], "service_role");
+  expect(repeat[0]?.attempt).toBe(attempt);
+
+  const apply = "select public.apply_razorpay_monthly('sub_fixture',$1,$2,'active',now()+interval '1 month',false,false)";
+  await asUser(null, apply, [member.id, attempt], "service_role");
+  expect(await myAccess(member.id)).toBe(true);
+  await asUser(null, "select public.server_apply_subscription($1,'razorpay','active',null,null,'order_lifetime')", [member.id], "service_role");
+  await asUser(null, apply, [member.id, attempt], "service_role");
+  expect(await asOwner("select external_sub,current_period_end from public.subscriptions where user_id=$1", [member.id]))
+    .toEqual([{ external_sub: "order_lifetime", current_period_end: null }]);
+});
