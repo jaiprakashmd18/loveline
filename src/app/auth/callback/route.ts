@@ -41,5 +41,6 @@ export async function GET(request: NextRequest) {
 
   await supabase.rpc("log_auth_event", { p_action: "auth.sign_in" });
   const { data: access } = await supabase.rpc("my_access").maybeSingle<Access>();
-  return NextResponse.redirect(new URL(access?.is_active ? "/chat" : "/unauthorized", url.origin));
+  const destination = url.searchParams.get("flow") === "recovery" ? "/reset-password" : "/chat";
+  return NextResponse.redirect(new URL(access?.is_active ? destination : "/unauthorized", url.origin));
 }

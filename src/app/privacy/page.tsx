@@ -20,8 +20,7 @@ export default function PrivacyPage() {
         <section>
           <h2>Who can use this app</h2>
           <p>
-            You sign in with your Google account, or with your email and a password. Only email addresses the
-            administrator has approved can sign in; nobody can create an account here by themselves.
+            You can create a Loveline account and sign in with Google or with your email and a password.
           </p>
         </section>
 

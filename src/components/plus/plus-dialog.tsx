@@ -87,7 +87,7 @@ export function PlusDialog({
           <div className="grid gap-2">
             {canPayHere && plusPayment.razorpay && (
               <Button size="lg" onClick={() => void payRazorpay()} disabled={busy !== null}>
-                {busy === "rz" ? <Spinner /> : <Smartphone />} Pay once with UPI / Google Pay
+                {busy === "rz" ? <Spinner /> : <Smartphone />} Pay once with Razorpay
               </Button>
             )}
             {canPayHere && plusPayment.stripe && (

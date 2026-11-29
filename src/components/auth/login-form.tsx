@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,16 +153,11 @@ export function LoginForm({ errorKey }: { errorKey?: string }) {
         </Button>
       </form>
 
-      {error ? (
-        <div role="alert" className="grid gap-1">
-          <p className="text-sm text-destructive">{error}</p>
-        </div>
-      ) : (
-        <p className="text-center text-xs text-muted-foreground">
-          Only accounts approved by the administrator can sign in. Forgot your password? Ask the administrator to
-          reset it.
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+        <Link className="underline" href="/signup">Create an account</Link>
+        <Link className="underline" href="/forgot-password">Forgot password?</Link>
+      </div>
     </div>
   );
 }

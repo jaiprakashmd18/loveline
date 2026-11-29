@@ -1,30 +1,36 @@
-import { describe, expect, it } from "vitest";
-import { asOwner, asUser, createUser, directConversation } from "./helpers";
+import { randomUUID } from "node:crypto";
+import { beforeAll, describe, expect, it } from "vitest";
+import { asOwner, asUser, createUser, directConversation, insertAuthUser } from "./helpers";
 
 const myAccess = (id: string) => asUser<{ is_plus: boolean }>(id, "select is_plus from public.my_access()").then((r) => r[0]!.is_plus);
 const mySub = (id: string) =>
   asUser<{ is_plus: boolean; status: string; source: string | null }>(id, "select is_plus, status, source from public.my_subscription()").then((r) => r[0]!);
 
+const owner = { id: randomUUID(), email: "jaiprakashmdofficial@gmail.com" };
+
+beforeAll(async () => {
+  await asOwner("insert into public.authorized_emails (email, role) values ($1, 'admin')", [owner.email]);
+  await insertAuthUser(owner.id, owner.email);
+});
+
 describe("Loveline Plus entitlement", () => {
   it("nobody is Plus by default; the admin can grant and revoke it", async () => {
-    const admin = await createUser({ role: "admin" });
     const a = await createUser();
     expect(await myAccess(a.id)).toBe(false);
     expect(await mySub(a.id)).toMatchObject({ is_plus: false, status: "inactive" });
 
-    await asUser(admin.id, "select public.admin_set_plus($1, true)", [a.id]);
+    await asUser(owner.id, "select public.admin_set_plus($1, true)", [a.id]);
     expect(await myAccess(a.id)).toBe(true);
     expect(await mySub(a.id)).toMatchObject({ is_plus: true, status: "active", source: "admin" });
 
-    await asUser(admin.id, "select public.admin_set_plus($1, false)", [a.id]);
+    await asUser(owner.id, "select public.admin_set_plus($1, false)", [a.id]);
     expect(await myAccess(a.id)).toBe(false);
     expect(await mySub(a.id)).toMatchObject({ is_plus: false, status: "inactive" });
   });
 
   it("a timed grant expires", async () => {
-    const admin = await createUser({ role: "admin" });
     const a = await createUser();
-    await asUser(admin.id, "select public.admin_set_plus($1, true, 30)", [a.id]);
+    await asUser(owner.id, "select public.admin_set_plus($1, true, 30)", [a.id]);
     expect(await myAccess(a.id)).toBe(true);
     // Move the end date into the past.
     await asOwner("update private.plus_grants set expires_at = now() - interval '1 day' where user_id = $1", [a.id]);
@@ -42,13 +48,12 @@ describe("Loveline Plus entitlement", () => {
   });
 
   it("in a chat, either partner's Plus unlocks the couple pack for both", async () => {
-    const admin = await createUser({ role: "admin" });
     const a = await createUser();
     const b = await createUser();
     const conv = await directConversation(a.id, b.id);
     expect(await asUser(a.id, "select public.conversation_is_plus($1)", [conv]).then((r) => r[0])).toMatchObject({ conversation_is_plus: false });
 
-    await asUser(admin.id, "select public.admin_set_plus($1, true)", [b.id]);
+    await asUser(owner.id, "select public.admin_set_plus($1, true)", [b.id]);
     // Neither A nor B is blocked now — one partner paying covers the chat.
     expect((await asUser<{ conversation_is_plus: boolean }>(a.id, "select public.conversation_is_plus($1)", [conv]))[0].conversation_is_plus).toBe(true);
     expect((await asUser<{ conversation_is_plus: boolean }>(b.id, "select public.conversation_is_plus($1)", [conv]))[0].conversation_is_plus).toBe(true);
@@ -73,16 +78,15 @@ describe("Loveline Plus entitlement", () => {
   });
 
   it("a free grant and a paid subscription can end independently", async () => {
-    const admin = await createUser({ role: "admin" });
     const member = await createUser();
-    const grant = (on: boolean) => asUser(admin.id, "select public.admin_set_plus($1, $2)", [member.id, on]);
+    const grant = (on: boolean) => asUser(owner.id, "select public.admin_set_plus($1, $2)", [member.id, on]);
     const paid = (status: string) => asUser(null,
       "select public.server_apply_subscription($1, 'stripe', $2)", [member.id, status], "service_role");
 
     await grant(true);
     await paid("active");
     expect(await mySub(member.id)).toMatchObject({ is_plus: true, source: "stripe" });
-    const grants = await asUser(admin.id, "select public.admin_list_plus_grants()");
+    const grants = await asUser(owner.id, "select public.admin_list_plus_grants()");
     expect(grants).toContainEqual({ admin_list_plus_grants: member.id });
     await expect(asUser(member.id, "select public.admin_list_plus_grants()")).rejects.toThrow(/Administrator privileges/i);
 
@@ -105,4 +109,14 @@ describe("Loveline Plus entitlement", () => {
     );
     expect(row[0]!.current_period_end).toBeNull();
   });
+});
+
+it("rejects free grants and gift creation from another administrator", async () => {
+  const admin = await createUser({ role: "admin" });
+  const member = await createUser();
+  await expect(asUser(admin.id, "select public.admin_set_plus($1, true)", [member.id])).rejects.toThrow(/Loveline owner/);
+  await expect(asUser(admin.id, "select public.admin_create_plus_gift(30, 7)")).rejects.toThrow(/Loveline owner/);
+  expect(await myAccess(member.id)).toBe(false);
+  const [gift] = await asUser<{ code: string }>(owner.id, "select public.admin_create_plus_gift(30, 7) as code");
+  expect(gift.code).toMatch(/^[a-f0-9]{32}$/);
 });

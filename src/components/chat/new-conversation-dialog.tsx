@@ -18,7 +18,6 @@ import {
   createGroup,
   requestDirectChat,
   type InviteResult,
-  inviteContact,
   listDirectory,
   listMyInvitations,
 } from "@/lib/data/chat";
@@ -60,7 +59,7 @@ export function NewConversationDialog({
             {mode === "group"
               ? "Name the group and choose who's in it."
               : mode === "invite"
-                ? "Add their email. They can sign in straight away and you'll see each other in your contacts."
+                ? "Enter their email to send a Loveline invitation."
                 : "Open an existing chat, send a message request, or invite someone new."}
           </DialogDescription>
         </DialogHeader>
@@ -336,10 +335,10 @@ function PeoplePicker({
   );
 }
 
-/** The message to pass on to the person you invited (the app doesn't send emails). */
+/** The message to pass on to the person you invited. */
 function inviteMessage(email: string) {
   const url = window.location.origin;
-  return `I invited you to Loveline, our private chat app. Open ${url} and sign in with Google using ${email}.`;
+  return `I invited you to Loveline, our private chat app. Open ${url} and create an account or sign in using ${email}.`;
 }
 
 async function shareInvite(email: string) {
@@ -372,7 +371,7 @@ function InviteForm({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<(InviteResult & { email: string }) | null>(null);
+  const [result, setResult] = useState<(InviteResult & { email: string; emailSent: boolean }) | null>(null);
   const [pending, setPending] = useState<Array<{ email: string; created_at: string }> | null>(null);
 
   const loadPending = useCallback(() => {
@@ -391,7 +390,15 @@ function InviteForm({ onDone }: { onDone: () => void }) {
     if (!value) return;
     setBusy(true);
     try {
-      const res = await inviteContact(supabase, value, name);
+      const response = await fetch("/api/invitations", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value, name: name.trim() }),
+      });
+      const res = await response.json();
+      if (!response.ok) {
+        toast.error(res.error?.message ?? "Could not invite them.");
+        return;
+      }
       setResult({ ...res, email: value.toLowerCase() });
       setEmail("");
       setName("");
@@ -420,12 +427,12 @@ function InviteForm({ onDone }: { onDone: () => void }) {
         <div role="status" className="grid gap-3 rounded-2xl bg-primary/10 p-4 text-sm">
           {result.status === "connected" ? (
             <p>
-              <strong>{result.display_name ?? result.email}</strong> is already on Loveline. Sync or import your contacts to find them in New chat.
+              <strong>{result.display_name ?? result.email}</strong> is already on Loveline.{result.emailSent ? " We emailed your invitation." : ""} Sync or import your contacts to find them in New chat.
             </p>
           ) : (
             <>
               <p>
-                <strong>{result.email}</strong> can sign in now. Send them the invite so they know:
+                <strong>{result.email}</strong>{result.emailSent ? " was emailed your invitation." : " can join. If no email arrived, share the invitation link below."}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => void shareInvite(result.email)}>

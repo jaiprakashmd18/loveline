@@ -9,7 +9,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-  description: "Private, invitation-only messaging.",
+  description: "Private messaging for couples.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
   applicationName: APP_NAME,

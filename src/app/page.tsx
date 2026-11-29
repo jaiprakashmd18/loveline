@@ -52,7 +52,7 @@ export default async function Home() {
             <div className={styles.actions}>
               {member
                 ? <Link className={styles.primary} href="/chat">Open Loveline <ArrowRight size={18} /></Link>
-                : <a className={styles.primary} href="#join">Get started <ArrowRight size={18} /></a>}
+                : <Link className={styles.primary} href="/signup">Get started <ArrowRight size={18} /></Link>}
               <a className={styles.explore} href="#features">Explore features <ArrowDown size={16} /></a>
             </div>
           </div>
@@ -88,8 +88,8 @@ export default async function Home() {
           <div className={styles.join}>
             <h2>How to join Loveline</h2>
             <ol>
-              <li>Ask a Loveline member to invite the email you’ll use to sign in.</li>
-              <li>Sign in with your invited email.</li>
+              <li>Create an account with your email.</li>
+              <li>Confirm your email and sign in.</li>
               <li>Open New chat to find your partner and send a message request.</li>
             </ol>
             <Link className={styles.primary} href={member ? "/chat" : "/login"}>{member ? "Open Loveline" : "Log in"} <ArrowRight size={18} /></Link>
@@ -98,8 +98,8 @@ export default async function Home() {
 
         <section className={styles.section}>
           <h2>Frequently asked questions</h2>
-          <details><summary>Can anyone create an account?</summary><p>Loveline is invitation-only. A current member can invite you by email.</p></details>
-          <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in with your invited email.</p></details>
+          <details><summary>Can anyone create an account?</summary><p>Yes. Sign up with your email, or use Google from the login page.</p></details>
+          <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in with your account.</p></details>
           <details><summary>What does my partner see?</summary><p>You both see your shared chat and shared theme. Your personal wallpaper is just for you.</p></details>
         </section>
       </main>

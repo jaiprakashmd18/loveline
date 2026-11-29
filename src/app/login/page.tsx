@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {APP_NAME}
         </div>
         <p className="max-w-[14ch] text-4xl font-semibold leading-[1.06] tracking-[-0.055em] sm:text-5xl lg:text-7xl">
-          Private messaging for invited members.
+          A little space for two.
         </p>
         <Link href="/privacy" className="hidden self-start text-sm text-[#f6d4e1] underline underline-offset-4 lg:block">
           Privacy notice

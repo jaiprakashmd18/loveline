@@ -54,14 +54,16 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
-test("shows the public homepage and guides invited visitors to sign in", async ({ page }) => {
+test("shows the public homepage and lets visitors open public sign-up", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "A little space for two." })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole("link", { name: "Get started" }).click();
-  await expect(page).toHaveURL(/#join$/);
-  await expect(page.getByRole("heading", { name: "How to join Loveline" })).toBeVisible();
-  await page.locator("#join").getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(page.getByRole("heading", { name: "Create your Loveline account" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to sign in" }).click();
   await expect(page).toHaveURL(/\/login$/);
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page.getByRole("button", { name: "Send reset link" })).toBeVisible();
 });
