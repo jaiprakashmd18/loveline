@@ -8,3 +8,10 @@ it("imports vCards without sending contact names or ambiguous local phone number
   });
   expect(() => readVCard("not a card")).toThrow(/vCard/);
 });
+
+it("reads legacy line endings and a grouped vCard email URI with a quoted parameter", () => {
+  const card = '\uFEFFBEGIN:VCARD\rITEM1.EMAIL;LABEL="Home: personal":mailto:Name@Example.com\rEND:VCARD';
+  expect(normalizeContactDetails([readVCard(card)])).toEqual({
+    emails: ["name@example.com"], phones: [],
+  });
+});

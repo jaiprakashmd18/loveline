@@ -99,16 +99,20 @@ function PeoplePicker({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [groupName, setGroupName] = useState("");
   const importInput = useRef<HTMLInputElement>(null);
+  const directoryRevision = useRef(0);
   const [canPickContacts, setCanPickContacts] = useState(false);
 
   useEffect(() => {
-    Promise.resolve().then(() => setCanPickContacts("contacts" in navigator));
+    const picker = (navigator as Navigator & { contacts?: { select?: unknown } }).contacts;
+    Promise.resolve().then(() => setCanPickContacts(typeof picker?.select === "function"));
   }, []);
 
   async function syncContacts(readContacts: () => Promise<ContactDetails[]>) {
     setPending("sync");
     try {
-      const { emails, phones } = normalizeContactDetails(await readContacts());
+      const contacts = await readContacts();
+      if (contacts.length === 0) return;
+      const { emails, phones } = normalizeContactDetails(contacts);
       if (emails.length + phones.length === 0) {
         toast.info("Choose contacts with emails or numbers that include the country code.");
         return;
@@ -119,12 +123,24 @@ function PeoplePicker({
       }
       const { data, error } = await supabase.rpc("sync_chat_contacts", { p_emails: emails, p_phones: phones });
       if (error) throw error;
+      const revision = ++directoryRevision.current;
       setSelected(new Set());
-      setPeople(await listDirectory(supabase));
-      toast.success(`${data} Loveline contacts matched`);
+      setFilter("");
+      const rows = await listDirectory(supabase);
+      if (revision === directoryRevision.current) setPeople(rows);
+      if (data === 0) {
+        toast.info("No matches. Try the email they use on Loveline or their verified number with country code.");
+      } else {
+        toast.success(`${data} Loveline contacts matched`);
+      }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      reportError(error, "Could not sync contacts.");
+      if (error instanceof DOMException && ["NotAllowedError", "SecurityError", "InvalidStateError"].includes(error.name)) {
+        toast.error("Your browser couldn’t open contacts. Import a .vcf file instead.");
+      } else {
+        reportError(error, error instanceof Error && error.message.startsWith("Choose a vCard")
+          ? error.message : "Could not sync contacts.");
+      }
     } finally {
       setPending(null);
     }
@@ -132,10 +148,12 @@ function PeoplePicker({
 
   useEffect(() => {
     let cancelled = false;
+    const revision = ++directoryRevision.current;
     listDirectory(supabase)
-      .then((rows) => !cancelled && setPeople(rows))
+      .then((rows) => !cancelled && revision === directoryRevision.current && setPeople(rows))
       .catch((err) => {
-        if (!cancelled) setPeople([]);
+        if (cancelled || revision !== directoryRevision.current) return;
+        setPeople([]);
         reportError(err, "Could not load your contacts.");
       });
     return () => {
@@ -209,14 +227,18 @@ function PeoplePicker({
           void syncContacts(() => picker.select(["email", "tel"], { multiple: true }));
         }}>Sync phone contacts</Button>}
         <Button type="button" variant="outline" disabled={pending !== null} onClick={() => importInput.current?.click()}>Import contacts (.vcf)</Button>
-        <input ref={importInput} type="file" accept=".vcf,text/vcard,text/x-vcard" className="hidden" onChange={(event) => {
-          const file = event.target.files?.[0];
+        <input ref={importInput} type="file" accept=".vcf,text/vcard,text/x-vcard" multiple aria-label="Import vCard contacts" className="hidden" onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
           event.target.value = "";
-          if (!file) return;
-          if (file.size > 2_000_000) { toast.error("Choose a vCard file smaller than 2 MB."); return; }
-          void syncContacts(async () => [readVCard(await file.text())]);
+          if (!files.length) return;
+          if (files.reduce((total, file) => total + file.size, 0) > 2_000_000) {
+            toast.error("Choose vCard files totaling up to 2 MB.");
+            return;
+          }
+          void syncContacts(() => Promise.all(files.map(async file => readVCard(await file.text()))));
         }} />
       </div>
+      {!canPickContacts && <p className="text-xs text-muted-foreground">On iPhone, open Contacts → Lists, touch and hold a list, then tap Export. Save the file and import it here.</p>}
       <p className="text-xs text-muted-foreground">Sync replaces your previous contact matches. Loveline keeps only matched accounts.</p>
       <div className="-mx-2 min-h-24 overflow-y-auto">
         {mode === "chat" && !needle && (
