@@ -1,14 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { accountEmailError } from "@/lib/account-email-error";
 import { checkNewPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -33,10 +36,15 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
       const result = signup
         ? await auth.signUp({ email, password, options: { emailRedirectTo: callback.href } })
         : await auth.resetPasswordForEmail(email, { redirectTo: callback.href });
-      if (result.error && (signup || result.error.status === 429 || (result.error.status ?? 0) >= 500 || !result.error.status)) {
-        setError(result.error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
-          : signup ? "Could not create an account. Check your password or try signing in."
-          : "Could not send a reset link. Try again later.");
+      if (result.error) {
+        const message = accountEmailError(result.error, signup);
+        if (message) {
+          setError(message);
+          return;
+        }
+      }
+      if (signup && result.data && "session" in result.data && result.data.session) {
+        router.replace("/chat");
         return;
       }
       setDone(true);
@@ -48,7 +56,7 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
   }
 
   if (done) return <p role="status">{signup
-    ? "Check your inbox for a confirmation link, then sign in."
+    ? "Check your inbox for a confirmation link. If you already have an account, sign in or request a password reset."
     : "If an account exists for that email, you’ll receive a password reset link. Open it in this browser."}</p>;
 
   return (
