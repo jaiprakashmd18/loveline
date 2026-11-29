@@ -1,4 +1,5 @@
 import { AppError, handleRouteError, logServerError } from "@/lib/errors";
+import { monthlyPlusConfigured } from "@/lib/monthly-plus.server";
 import { razorpayPrice } from "@/lib/razorpay-price.server";
 import { requireBillingMember } from "@/lib/billing-access.server";
 
@@ -15,6 +16,9 @@ export const runtime = "nodejs";
  */
 export async function POST(request: Request) {
   try {
+    if (monthlyPlusConfigured()) {
+      throw new AppError("Loveline Plus is now billed monthly. Open Plus to subscribe.", 409, "monthly_only");
+    }
     // Key id is public; accept it under either name so the browser and server share one value.
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;

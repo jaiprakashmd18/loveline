@@ -204,7 +204,7 @@ export function PlusCard() {
                   onClick={() => void subscribe()}
                   disabled={busy !== null}
                 >
-                  {busy === "stripe" ? <Spinner /> : <CreditCard />} Subscribe by card
+                  {busy === "stripe" ? <Spinner /> : <CreditCard />} Subscribe monthly
                 </Button>
               )}
               <Button variant="ghost" onClick={() => setOpen(true)}>
@@ -213,9 +213,9 @@ export function PlusCard() {
             </div>
             <p className="text-sm text-muted-foreground">
               {!canPayHere ? "Open Loveline in your browser to see payment options. " :
-                !plusPayment.razorpay && !plusPayment.stripe ? "Online checkout is currently unavailable. " :
-                  "Checkout shows the price and billing terms. "}
-              An administrator can also grant Plus for free.
+                plusPayment.stripe ? "Monthly checkout shows your local price where available, plus renewal terms. " :
+                  !plusPayment.razorpay ? "Online checkout is currently unavailable. " : ""}
+              The Loveline owner can also grant Plus for free.
             </p>
           </>
         )}

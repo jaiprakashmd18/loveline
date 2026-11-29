@@ -1,4 +1,5 @@
 import { AppError, handleRouteError, logServerError } from "@/lib/errors";
+import { isMonthlyPlusPrice, monthlyPlusConfigured } from "@/lib/monthly-plus.server";
 import { requireBillingMember } from "@/lib/billing-access.server";
 
 export const runtime = "nodejs";
@@ -12,15 +13,25 @@ export async function POST(request: Request) {
   try {
     const secret = process.env.STRIPE_SECRET_KEY;
     const price = process.env.STRIPE_PRICE_ID;
-    if (!secret || !price) {
+    if (!monthlyPlusConfigured() || !secret || !price) {
       return Response.json({ ok: false, reason: "not_configured" }, { status: 200 });
     }
 
     const { user_id: userId, email } = await requireBillingMember(request, true);
 
+    const priceCheck = await fetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(price)}`, {
+      headers: { authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!priceCheck.ok || !isMonthlyPlusPrice(await priceCheck.json())) {
+      throw new AppError("Monthly Plus checkout is currently unavailable", 503, "price_unavailable");
+    }
+
     const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
     const form = new URLSearchParams({
       mode: "subscription",
+      "adaptive_pricing[enabled]": "true",
       "line_items[0][price]": price,
       "line_items[0][quantity]": "1",
       // {CHECKOUT_SESSION_ID} is filled in by Stripe, so the app can confirm
