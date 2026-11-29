@@ -34,6 +34,7 @@ import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
 import { conversationName } from "@/components/chat/conversation-list";
 import { ConversationInfoDialog } from "@/components/chat/conversation-info-dialog";
+import { ReplyCoach } from "@/components/chat/couple/reply-coach";
 import { AppearanceDialog } from "@/components/chat/couple/appearance-dialog";
 import { DailyQuestionDialog, dailyQuestionStatus } from "@/components/chat/couple/daily-question";
 import { DatePlansDialog } from "@/components/chat/couple/date-plans-dialog";
@@ -161,7 +162,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [locating, setLocating] = useState(false);
   const router = useRouter();
   const [infoOpen, setInfoOpen] = useState(false);
-  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | null>(null);
+  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | "coach" | null>(null);
   // Loveline Plus: the couple pack is unlocked if either partner subscribes.
   const [otherPlus, setOtherPlus] = useState(false);
   const [plus, setPlus] = useState<{ open: boolean; feature?: string }>({ open: false });
@@ -664,6 +665,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     >
                       <Clock /> Love note for later {!coupleUnlocked && <Sparkles className="ml-auto size-3.5 text-primary" aria-label="Plus feature" />}
                     </DropdownMenuItem>
+                    {!isGroup && <DropdownMenuItem onSelect={() => {
+                      if (access.is_plus) setPanel("coach");
+                      else setPlus({ open: true, feature: "Help me reply" });
+                    }}>
+                      <Sparkles /> Help me reply
+                    </DropdownMenuItem>}
                     <DropdownMenuItem onSelect={() => setPanel("look")}>
                       <Palette /> Chat look
                     </DropdownMenuItem>
@@ -950,6 +957,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         onOpenChange={(o) => setPanel(o ? "mood" : null)}
         onChanged={loadMoods}
       />
+      {panel === "coach" && <ReplyCoach onClose={() => setPanel(null)} />}
       <AppearanceDialog
         conversationId={conversationId}
         appearance={appearance}

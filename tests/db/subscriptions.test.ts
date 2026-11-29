@@ -138,3 +138,15 @@ it("reserves a single Razorpay checkout and preserves paid lifetime access", asy
   expect(await asOwner("select external_sub,current_period_end from public.subscriptions where user_id=$1", [member.id]))
     .toEqual([{ external_sub: "order_lifetime", current_period_end: null }]);
 });
+
+it("enforces a per-account monthly reply coach quota in the database", async () => {
+  const member = await createUser();
+  const generate = "select public.use_reply_coach() as remaining";
+  await expect(asUser(member.id, generate)).rejects.toThrow(/active Loveline Plus/);
+  await asUser(owner.id, "select public.admin_set_plus($1, true)", [member.id]);
+  expect(await asUser(member.id, generate)).toEqual([{ remaining: 49 }]);
+  await asOwner("update private.reply_coach_usage set requests = 50 where user_id = $1", [member.id]);
+  await expect(asUser(member.id, generate)).rejects.toThrow(/monthly reply coach limit/);
+  await asOwner("update private.reply_coach_usage set month_start = month_start - 1 where user_id = $1", [member.id]);
+  expect(await asUser(member.id, generate)).toEqual([{ remaining: 49 }]);
+});
