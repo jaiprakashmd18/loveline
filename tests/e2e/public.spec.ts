@@ -28,7 +28,7 @@ test("protects signed-out pages and returns a generic OAuth refusal", async ({ p
   }
   await page.goto("/auth/callback?error=access_denied&error_description=not+authorized+by+the+provider");
   await expect(page).toHaveURL(/\/login\?error=not_authorized$/);
-  await expect(page.getByRole("alert").filter({ hasText: /isn't approved/i })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /couldn’t sign in/i })).toBeVisible();
 });
 
 test("publishes the app manifest and favicon", async ({ page, request }) => {

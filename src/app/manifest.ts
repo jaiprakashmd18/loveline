@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: APP_NAME,
     short_name: APP_NAME,
-    description: "Private, invitation-only messaging.",
+    description: "Private messaging for couples.",
     start_url: "/chat",
     scope: "/",
     display: "standalone",

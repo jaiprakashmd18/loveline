@@ -13,8 +13,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { emailSchema } from "@/lib/validation";
 
 const ERRORS: Record<string, string> = {
-  not_authorized:
-    "This Google account isn't approved yet. We've sent an access request to the administrator — you can sign in once they accept it.",
+  not_authorized: "This Google account couldn’t sign in to Loveline.",
+  restart: "This sign-in expired or started in a different browser. Start again and finish in the same browser.",
   no_access: "Access for this account is currently disabled. Contact the administrator.",
   failed: "Sign-in didn't complete. Please try again.",
 };

@@ -35,6 +35,9 @@ export async function GET(request: NextRequest) {
   const supabase = await getSupabaseServerClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
+    if (error.name === "AuthPKCECodeVerifierMissingError" ||
+        error.code === "bad_code_verifier" || error.code === "flow_state_expired" ||
+        error.code === "flow_state_not_found") return toLogin("restart");
     if (error.status && error.status >= 500) logServerError("auth/callback", error);
     return toLogin(reasonFor(error.message));
   }
