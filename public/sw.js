@@ -1,11 +1,11 @@
 /* Ghostline service worker: makes the app installable, shows an offline page,
  * and displays push notifications. It deliberately caches NO messages or
  * user data — only the static offline page. */
-const OFFLINE_CACHE = "offline-v2";
+const OFFLINE_CACHE = "offline-v3";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(OFFLINE_CACHE).then((cache) => cache.add(OFFLINE_URL)));
+  event.waitUntil(caches.open(OFFLINE_CACHE).then((cache) => cache.add(new Request(OFFLINE_URL, { cache: "reload" }))));
   self.skipWaiting();
 });
 

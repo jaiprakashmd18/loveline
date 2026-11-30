@@ -67,6 +67,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { saveOfflineChat } from "@/lib/offline-chats";
 import { useConversationMessages } from "@/hooks/use-conversation-messages";
 import { useLiveRows } from "@/hooks/use-live-rows";
 import { useSignedUrl } from "@/hooks/use-signed-url";
@@ -342,6 +343,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
   }, [lastMessage?.id, lastMessage?.sender_id, clearUser]);
 
   const title = summary ? conversationName(summary) : displayNameOf(null, null);
+  useEffect(() => {
+    if (summary && !loading && !error) saveOfflineChat(access.user_id, conversationId, title, messages, nameOf);
+  }, [access.user_id, conversationId, title, summary, messages, nameOf, loading, error]);
   const editWindowMs = (settings?.edit_window_minutes ?? 15) * 60_000;
   const otherInactive = summary?.kind === "direct" ? !summary.other_is_active : false;
 

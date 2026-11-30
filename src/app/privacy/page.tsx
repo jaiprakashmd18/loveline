@@ -32,6 +32,7 @@ export default function PrivacyPage() {
               optional bio. We never receive your Google password. If you use a password here, only a one-way
               (bcrypt) hash of it is stored, never the password itself.
             </li>
+            <li>This browser keeps recent text from up to 12 opened chats for offline reading. Signing out or enabling app lock clears those copies. Photos and voice notes stay online.</li>
             <li>Your conversations, messages, attachments, and when messages were delivered and read.</li>
             <li>
               If you sync or import contacts, Loveline checks the selected email addresses and phone numbers against

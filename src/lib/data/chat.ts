@@ -1,3 +1,4 @@
+import { forgetOfflineChat } from "@/lib/offline-chats";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ATTACHMENTS_BUCKET, AVATARS_BUCKET, MESSAGES_PAGE_SIZE } from "@/lib/constants";
 import { sanitizeFileName } from "@/lib/validation";
@@ -75,6 +76,7 @@ export async function cancelInvitation(supabase: SupabaseClient, email: string):
 export async function deleteChatForMe(supabase: SupabaseClient, conversationId: string): Promise<void> {
   const { error } = await supabase.rpc("delete_chat_for_me", { p_conversation_id: conversationId });
   if (error) throw error;
+  forgetOfflineChat(conversationId);
 }
 
 export async function requestDirectChat(supabase: SupabaseClient, otherUserId: string) {
