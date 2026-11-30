@@ -2,17 +2,19 @@ import { z } from "zod";
 import { getAccess } from "@/lib/access";
 import { AppError, handleRouteError } from "@/lib/errors";
 import { assertSameOrigin, readJson } from "@/lib/http";
-import { REPLY_EXAMPLES } from "@/lib/reply-coach";
+import { COACH_IDEAS, REPLY_EXAMPLES } from "@/lib/reply-coach";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
-const input = z.strictObject({
+const input = z.union([z.strictObject({
   example: z.enum(Object.keys(REPLY_EXAMPLES) as Array<keyof typeof REPLY_EXAMPLES>),
-});
+}), z.strictObject({
+  idea: z.enum(Object.keys(COACH_IDEAS) as Array<keyof typeof COACH_IDEAS>),
+})]);
 
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    const { example } = input.parse(await readJson(request, 256));
+    const choice = input.parse(await readJson(request, 256));
     const access = await getAccess();
     if (!access?.is_active || access.must_change_password || !access.is_plus) {
       throw new AppError("Your own active Loveline Plus plan is required.", 403, "plus_required");
@@ -38,8 +40,8 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: "Write one short, natural reply to the fictional relationship message. Acknowledge feelings, avoid blame or assumptions, and respect boundaries. Return only the draft in plain text." }] },
-          contents: [{ parts: [{ text: REPLY_EXAMPLES[example].message }] }],
+          systemInstruction: { parts: [{ text: "idea" in choice ? "Suggest one specific, considerate relationship activity in two or three sentences. Keep it optional, practical and easy to personalize." : "Write one short, natural reply to the fictional relationship message. Acknowledge feelings, avoid blame or assumptions, and respect boundaries. Return only the draft in plain text." }] },
+          contents: [{ parts: [{ text: "idea" in choice ? COACH_IDEAS[choice.idea].message : REPLY_EXAMPLES[choice.example].message }] }],
           generationConfig: { maxOutputTokens: 256, temperature: 0.65 },
         }),
         signal: AbortSignal.timeout(8000),

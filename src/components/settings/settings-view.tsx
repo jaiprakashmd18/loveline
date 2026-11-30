@@ -148,7 +148,10 @@ export function SettingsView() {
 
           <PasswordCard />
 
-          <PlusCard />
+          <div id="plus" className="grid gap-3">
+            <PlusCard />
+            <Link href="/coach" className="w-fit py-2 text-primary underline">Open Loveline Coach</Link>
+          </div>
 
           <NotificationPrivacy />
 

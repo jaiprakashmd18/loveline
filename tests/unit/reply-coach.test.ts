@@ -63,3 +63,19 @@ it("tries the alternate model on a model lookup failure and reports provider rat
   ]);
   expect(rpc).toHaveBeenCalledTimes(1);
 });
+
+it("generates ideas from preset topics and rejects arbitrary idea text", async () => {
+  vi.stubEnv("REPLY_COACH_ENABLED", "1");
+  vi.stubEnv("GEMINI_API_KEY", "test-key");
+  access.mockResolvedValue({ is_active: true, is_plus: true });
+  rpc.mockResolvedValue({ data: 48, error: null });
+  const provider = vi.fn().mockResolvedValue(Response.json({
+    candidates: [{ content: { parts: [{ text: "Pack a picnic." }] } }],
+  }));
+  vi.stubGlobal("fetch", provider);
+  expect((await POST(request({ idea: "anything else" }))).status).toBe(400);
+  const result = await POST(request({ idea: "date" }));
+  expect(await result.json()).toEqual({ draft: "Pack a picnic.", remaining: 48 });
+  expect(JSON.parse(provider.mock.calls[0]?.[1]?.body ?? "{}").contents[0].parts[0].text).toContain("small budget");
+  expect(rpc).toHaveBeenCalledTimes(1);
+});
