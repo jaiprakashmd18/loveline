@@ -6,6 +6,12 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { conversationName } from "@/components/chat/conversation-list";
+import { DailyQuestionDialog } from "./daily-question";
+import { listDailyAnswers } from "@/lib/data/couple";
+import { localDateString } from "@/lib/dates";
+import { questionText, questionIndexFor } from "@/lib/love";
+import type { DailyAnswer } from "@/types/app";
+import { CoupleActivities } from "@/components/chat/couple/couple-activities";
 import { SongCard } from "@/components/chat/song-card";
 import { VoicePlayer } from "@/components/chat/voice-player";
 import { parseSongLink } from "@/lib/chat-experience";
@@ -38,6 +44,8 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
   const conversation = getConversation(conversationId);
   const allowed = conversation?.kind === "direct";
   const chatHref = `/chat/${conversationId}`;
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const [answers,setAnswers] = useState<DailyAnswer[]>([]);
   const [dates, setDates] = useState<SpecialDate[]>([]);
   const [plans, setPlans] = useState<DatePlan[]>([]);
   const [photos, setPhotos] = useState<Attachment[]>([]);
@@ -78,6 +86,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
       supabase.rpc("open_when_letters", { p_chat: conversationId }),
       supabase.rpc("couple_memories", { p_chat: conversationId }),
     ]);
+    setAnswers(await listDailyAnswers(supabase, conversationId, localDateString()));
     setDates(nextDates);
     setPlans(nextPlans);
     if (letterRows.error || memoryRows.error) throw letterRows.error ?? memoryRows.error;
@@ -173,6 +182,13 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
                 </div>
               </section>
             )}
+            {plus && <section className="grid gap-2 rounded-3xl border bg-card p-5"><h2 className="text-xl font-semibold">Today’s question</h2>
+              <p>{questionText(questionIndexFor(localDateString()))}</p>
+              <Button variant="outline" onClick={()=>setDailyOpen(true)}>Open question</Button>
+              {dailyOpen && <DailyQuestionDialog conversationId={conversationId} answers={answers} otherName={conversationName(conversation)}
+                nameOf={id=>id===member.user_id ? "You" : conversationName(conversation)} open onOpenChange={setDailyOpen}
+                onAnswered={()=>{void load().catch(reportError);}} />}</section>}
+            {plus && <CoupleActivities key={conversationId} chat={conversationId} plans={plans} memories={memories} onBooked={load} />}
             {pinned.length > 0 && (
               <section className="grid gap-3">
                 <h2 className="text-xl font-semibold">Pinned memories</h2>
