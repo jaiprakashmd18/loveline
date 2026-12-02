@@ -10,6 +10,7 @@ export type Call = {
 export class DirectCall {
   current: Call | null = null;
   private pc?: RTCPeerConnection;
+  private finishGathering?: () => void;
   private timer?: ReturnType<typeof setTimeout>;
   constructor(
     private send: (call: Call, event: Event, data?: string) => Promise<void>,
@@ -38,6 +39,7 @@ export class DirectCall {
     if (!call) return;
     this.current = null;
     clearTimeout(this.timer);
+    this.finishGathering?.();
     this.pc?.close();
     this.pc = undefined;
     call.local?.getTracks().forEach(track => track.stop());
@@ -128,15 +130,24 @@ export class DirectCall {
 
   private async describe(call: Call, pc: RTCPeerConnection, description: RTCSessionDescriptionInit) {
     await pc.setLocalDescription(description);
+    if (this.current !== call) return;
     if (pc.iceGatheringState !== "complete") {
       await new Promise<void>(resolve => {
         const finish = () => {
           clearTimeout(timeout);
           pc.removeEventListener("icegatheringstatechange", changed);
+          pc.removeEventListener("icecandidate", changed);
+          this.finishGathering = undefined;
           resolve();
         };
-        const changed = () => { if (pc.iceGatheringState === "complete") finish(); };
-        const timeout = setTimeout(finish, 8000);
+        let minimumWaitElapsed = false;
+        const changed = () => {
+          if (pc.iceGatheringState === "complete" ||
+              (minimumWaitElapsed && /^a=candidate:/m.test(pc.localDescription?.sdp ?? ""))) finish();
+        };
+        const timeout = setTimeout(() => { minimumWaitElapsed = true; changed(); }, 8000);
+        this.finishGathering = finish;
+        pc.addEventListener("icecandidate", changed);
         pc.addEventListener("icegatheringstatechange", changed);
         changed();
       });
