@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowDown, ArrowRight, Heart, Images, Mail, MessageCircle, Sparkles } from "lucide-react";
 import { getAccessState } from "@/lib/access";
+import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
@@ -104,8 +105,12 @@ export default async function Home() {
           <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in with your account.</p></details>
           <details><summary>What does my partner see?</summary><p>You both see your shared chat and shared theme. Your personal wallpaper is just for you.</p></details>
         </section>
+        <section id="support" className={styles.section}>
+          <h2>Welcome to Loveline 💚</h2>
+          <WelcomeSupport />
+        </section>
       </main>
-      <footer className={styles.footer}><Link href="/">Loveline</Link><Link href="/privacy">Privacy notice</Link></footer>
+      <footer className={styles.footer}><Link href="/">Loveline</Link><a href="#support">Contact Jai</a><Link href="/privacy">Privacy notice</Link></footer>
     </div>
   );
 }

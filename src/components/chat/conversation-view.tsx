@@ -34,6 +34,8 @@ import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
 import { conversationName } from "@/components/chat/conversation-list";
 import { ConversationInfoDialog } from "@/components/chat/conversation-info-dialog";
+import { WelcomeSupport } from "@/components/welcome-support";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AppearanceDialog } from "@/components/chat/couple/appearance-dialog";
 import { DailyQuestionDialog, dailyQuestionStatus } from "@/components/chat/couple/daily-question";
 import { DatePlansDialog } from "@/components/chat/couple/date-plans-dialog";
@@ -162,7 +164,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [locating, setLocating] = useState(false);
   const router = useRouter();
   const [infoOpen, setInfoOpen] = useState(false);
-  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | null>(null);
+  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | "support" | null>(null);
   // Loveline Plus: the couple pack is unlocked if either partner subscribes.
   const [otherPlus, setOtherPlus] = useState(false);
   const [plus, setPlus] = useState<{ open: boolean; feature?: string }>({ open: false });
@@ -682,6 +684,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     <DropdownMenuItem onSelect={() => setInfoOpen(true)}>
                       <Info /> {isGroup ? "Group info" : "Contact info"}
                     </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setPanel("support")}>Welcome &amp; support</DropdownMenuItem>
                     <DropdownMenuItem destructive onSelect={() => setConfirmDeleteChat(true)}>
                       <Trash2 /> Delete chat
                     </DropdownMenuItem>
@@ -961,6 +964,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
         onOpenChange={(o) => setPanel(o ? "mood" : null)}
         onChanged={loadMoods}
       />
+      <Dialog open={panel === "support"} onOpenChange={(open) => { if (!open) setPanel(null); }}>
+        <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
+          <DialogTitle>Welcome to Loveline 💚</DialogTitle>
+          <WelcomeSupport />
+        </DialogContent>
+      </Dialog>
       <AppearanceDialog
         conversationId={conversationId}
         appearance={appearance}
