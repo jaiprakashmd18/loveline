@@ -217,6 +217,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const prevFirstIdRef = useRef<string | undefined>(undefined);
   const prevScrollHeightRef = useRef(0);
   const [now, setNow] = useState(() => Date.now());
+  const theme = shared.theme ?? (new Date(now).toISOString().startsWith("2026-12") ? "doomsday" : null);
 
   // Re-evaluate edit eligibility periodically.
   useEffect(() => {
@@ -487,7 +488,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   return (
     <>
-      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", shared.theme ? `chat-theme-${shared.theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : !appearance.wallpaper_path && "chat-theme-midnight-rose")}>
+      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", theme ? `chat-theme-${theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : !appearance.wallpaper_path && "chat-theme-midnight-rose")}>
         {wallpaperUrl && (
           <div
             aria-hidden
@@ -964,6 +965,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         conversationId={conversationId}
         appearance={appearance}
         sharedTheme={shared.theme}
+        defaultIsDoomsday={theme === "doomsday" && shared.theme === null}
         sharedWallpaper={shared.wallpaper}
         allowSharedTheme={summary?.kind === "direct"}
         onSharedChanged={shared.refresh}

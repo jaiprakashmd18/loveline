@@ -34,6 +34,7 @@ export function AppearanceDialog({
   onOpenChange,
   onChanged,
   sharedTheme,
+  defaultIsDoomsday,
   sharedWallpaper,
   allowSharedTheme,
   onSharedChanged,
@@ -44,6 +45,7 @@ export function AppearanceDialog({
   onOpenChange: (open: boolean) => void;
   onChanged: (next: ChatAppearance) => void;
   sharedWallpaper: string | null;
+  defaultIsDoomsday: boolean;
   sharedTheme: SharedChatTheme | null;
   allowSharedTheme: boolean;
   onSharedChanged: () => Promise<void>;
@@ -142,7 +144,8 @@ export function AppearanceDialog({
               <Button key={id} size="sm" variant={sharedTheme === id ? "default" : "outline"}
                 aria-pressed={sharedTheme === id} disabled={busy !== null} onClick={() => void changeSharedTheme(id)}>{name}</Button>
             ))}
-            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void changeSharedTheme(null)}>Turn off shared theme</Button>}
+            {defaultIsDoomsday && <p className="text-xs text-muted-foreground">Doomsday is the December default. Choose any theme to change it for both of you.</p>}
+            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void changeSharedTheme(null)}>Use default theme</Button>}
           </div>
         </section>}
         <section className="grid gap-2">

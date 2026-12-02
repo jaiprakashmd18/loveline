@@ -332,15 +332,15 @@ html[data-keyboard="open"] .app-shell {
 }
 
 .chat-theme-doomsday {
-  --foreground: #fff4ec;
-  --background: #100e10;
-  --muted: #2b2224;
-  --muted-foreground: #e1bcb4;
-  --primary: #ff9e83;
-  --bubble-mine: #8b2d2b;
-  --bubble-theirs: #30272b;
-  background-image:
-    radial-gradient(ellipse at 82% 8%, #591b23, transparent 53%),
-    radial-gradient(ellipse at 12% 110%, #59291c, transparent 55%),
-    repeating-linear-gradient(135deg, transparent 0 24px, #ffffff08 24px 25px);
+  --foreground: #f0fbef;
+  --background: #0a1713;
+  --muted: #1b3027;
+  --muted-foreground: #c5d8c8;
+  --primary: #bbdf91;
+  --bubble-mine: #345437;
+  --bubble-theirs: #20352e;
+  background-image: linear-gradient(#07161050, #06141188), url("/doomsday.webp");
+  background-position: center 48%;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
