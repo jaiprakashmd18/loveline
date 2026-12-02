@@ -291,7 +291,8 @@ html[data-keyboard="open"] .app-shell {
 
 .chat-theme-midnight-rose,
 .chat-theme-moonlight,
-.chat-theme-ember {
+.chat-theme-ember,
+.chat-theme-doomsday {
   --foreground: #fff2f6;
   --background: #170d15;
   --muted: #281825;
@@ -328,4 +329,18 @@ html[data-keyboard="open"] .app-shell {
   --bubble-mine: #8a3e30;
   --bubble-theirs: #40241e;
   --theme-glow: #51261c;
+}
+
+.chat-theme-doomsday {
+  --foreground: #fff4ec;
+  --background: #100e10;
+  --muted: #2b2224;
+  --muted-foreground: #e1bcb4;
+  --primary: #ff9e83;
+  --bubble-mine: #8b2d2b;
+  --bubble-theirs: #30272b;
+  background-image:
+    radial-gradient(ellipse at 82% 8%, #591b23, transparent 53%),
+    radial-gradient(ellipse at 12% 110%, #59291c, transparent 55%),
+    repeating-linear-gradient(135deg, transparent 0 24px, #ffffff08 24px 25px);
 }

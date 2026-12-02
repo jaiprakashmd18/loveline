@@ -45,15 +45,15 @@ it("shares themes and pins with members only and preserves the theme when a mess
   const outsider = await createUser();
   const chat = await directConversation(a.id, b.id);
   const { id } = await send(a.id, chat, "Remember this");
-  await asUser(a.id, "select public.set_shared_chat_theme($1, 'midnight-rose')", [chat]);
+  await asUser(a.id, "select public.set_shared_chat_theme($1, 'doomsday')", [chat]);
   await asUser(b.id, "select public.pin_chat_message($1, $2, true)", [chat, id]);
   expect(await asUser(outsider.id, "select theme from public.shared_chat_style where conversation_id = $1", [chat])).toEqual([]);
   await expect(asUser(outsider.id, "select public.pin_chat_message($1, $2, false)", [chat, id])).rejects.toThrow(/member/);
   expect(await asUser(a.id, "select theme,pinned_message_id from public.shared_chat_style where conversation_id = $1", [chat]))
-    .toEqual([{ theme: "midnight-rose", pinned_message_id: id }]);
+    .toEqual([{ theme: "doomsday", pinned_message_id: id }]);
   await asUser(a.id, "select public.pin_chat_message($1, $2, false)", [chat, id]);
   expect(await asUser(b.id, "select theme,pinned_message_id from public.shared_chat_style where conversation_id = $1", [chat]))
-    .toEqual([{ theme: "midnight-rose", pinned_message_id: null }]);
+    .toEqual([{ theme: "doomsday", pinned_message_id: null }]);
 });
 
 it("only signals an active direct-chat peer", async () => {
