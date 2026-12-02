@@ -36,7 +36,7 @@ self.addEventListener("push", (event) => {
   const url = data.url || "/chat";
   // Tell the server the message reached this phone (✓✓ for the sender).
   const conversationId = (url.match(/^\/chat\/([0-9a-f-]{36})/) || [])[1];
-  const delivered = conversationId
+  const delivered = conversationId && !data.tag?.startsWith("call-")
     ? fetch("/api/push/delivered", {
         method: "POST",
         credentials: "same-origin",

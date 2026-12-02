@@ -14,7 +14,7 @@ it.each([200, 503])("acknowledges only accepted signup emails (HTTP %i)", async 
   vi.stubGlobal("fetch", send);
   if (status === 200) await deliverSignupAlerts("abc");
   else await expect(deliverSignupAlerts("abc")).rejects.toThrow("503");
-  const options = send.mock.calls[0][1];
+  const options = send.mock.calls[0]![1];
   expect(JSON.parse(options.body).to).toEqual(["jaiprakashmdofficial@gmail.com"]);
   expect(options.headers["Idempotency-Key"]).toBe("loveline-signup/abc");
   expect(rpc).toHaveBeenCalledTimes(status === 200 ? 2 : 1);

@@ -30,19 +30,34 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const controller = useRef<DirectCall | null>(null);
   useEffect(() => {
+    let disposed = false;
+    let revision = 0;
     const session = new DirectCall(async (c, event, data = "") => {
       const { error } = await supabase.rpc("signal_direct_call", {
         p_chat: c.chat, p_call: c.id, p_event: event, p_data: data,
       });
       if (error) throw new Error("Call signaling is unavailable.");
+      if (event === "voice" || event === "video") {
+        void fetch("/api/calls/notify", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ callId: c.id }) }).catch(() => {});
+      }
     }, setCall, message => toast.error(message));
     controller.current = session;
     const channel = supabase.channel(`calls:${access.user_id}`, { config: { private: true } })
-      .on("broadcast", { event: "signal" }, ({ payload }) => { void session.receive(payload as Signal); })
-      .subscribe(status => setReady(status === "SUBSCRIBED"));
+      .on("broadcast", { event: "signal" }, ({ payload }) => { revision++; void session.receive(payload as Signal); })
+      .subscribe(status => {
+        setReady(status === "SUBSCRIBED");
+        if (status === "SUBSCRIBED") {
+          const at = revision;
+          void supabase.rpc("incoming_call_ring").then(({ data }) => {
+            if (data && !disposed && at === revision && !session.current) void session.receive(data as Signal);
+          });
+        }
+      });
     const leave = () => session.end();
     window.addEventListener("pagehide", leave);
     return () => {
+      disposed = true;
       window.removeEventListener("pagehide", leave);
       session.end();
       controller.current = null;
