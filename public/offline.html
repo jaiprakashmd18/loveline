@@ -17,7 +17,7 @@ const prefix = "loveline:offline:";
 const heading = document.getElementById("title");
 const statusLine = document.getElementById("status");
 const content = document.getElementById("content");
-let selected = location.pathname.match(/^\/chat\/([a-f0-9-]+)\/?$/i)?.[1];
+function selectedChat() { return location.pathname.match(/^\/chat\/([a-f0-9-]+)\/?$/i)?.[1]; }
 function button(label, action) {
   const node = document.createElement("button");
   node.textContent = label;
@@ -25,6 +25,7 @@ function button(label, action) {
   content.append(node);
 }
 function render() {
+  const selected = selectedChat();
   heading.textContent = "Offline chats";
   statusLine.textContent = "Open a conversation online first to save its recent text on this device.";
   content.replaceChildren();
@@ -43,7 +44,7 @@ function render() {
     if (chat) {
       heading.textContent = chat.title;
       statusLine.textContent = "Offline · Saved " + new Date(chat.time).toLocaleString();
-      button("← All saved chats", () => { selected = null; render(); });
+      button("← All saved chats", () => { location.assign("/chat"); });
       for (const row of chat.rows) {
         const bubble = document.createElement("article");
         const meta = document.createElement("small");
@@ -53,7 +54,7 @@ function render() {
       if (!chat.rows.length) statusLine.textContent += " · No saved text messages";
     } else if (chats.length) {
       statusLine.textContent = "Offline · Choose a saved conversation. Reconnect to send or receive messages.";
-      for (const item of chats) button(item.title, () => { selected = item.id; render(); });
+      for (const item of chats) button(item.title, () => { location.assign("/chat/" + encodeURIComponent(item.id)); });
     }
   } catch { content.replaceChildren(); }
 }
@@ -61,5 +62,5 @@ render();
 window.addEventListener("storage", render);
 window.addEventListener("pageshow", render);
 document.addEventListener("visibilitychange", render);
-window.addEventListener("online", () => location.replace(selected ? "/chat/" + selected : "/chat"));
+window.addEventListener("online", () => location.replace(selectedChat() ? location.pathname : "/chat"));
 </script></body></html>

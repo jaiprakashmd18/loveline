@@ -44,7 +44,9 @@ test("cold offline chat navigation restores saved text and isolates sessions", a
     await page.getByRole("button", { name: "Alex" }).click();
     await expect(page.getByText("Meet at seven", { exact: false })).toBeVisible();
     await expect(page.locator("article")).toHaveCount(1);
-    await page.goto(origin + "/chat/abc");
+    await expect(page).toHaveURL(origin + "/chat/abc");
+    await page.reload();
+    await expect(page.getByText("Meet at seven", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Alex" })).toBeVisible();
     await context.addCookies([{ name: "app_lock", value: "1", url: origin }]);
     await page.reload();
