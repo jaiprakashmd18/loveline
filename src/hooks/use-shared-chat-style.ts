@@ -5,7 +5,7 @@ import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import type { SharedChatTheme } from "@/lib/chat-experience";
 
-type StyleRow = { theme: SharedChatTheme | null; pinned_message_id: string | null };
+type StyleRow = { wallpaper_path: string | null; theme: SharedChatTheme | null; pinned_message_id: string | null };
 type Pin = { id: string; body: string };
 
 export function useSharedChatStyle(chatId: string) {
@@ -17,7 +17,7 @@ export function useSharedChatStyle(chatId: string) {
   const [pin, setPin] = useState<Pin | null>(null);
   const refresh = useCallback(async () => {
     const version = ++readVersion.current;
-    const { data, error } = await supabase.from("shared_chat_style").select("theme,pinned_message_id")
+    const { data, error } = await supabase.from("shared_chat_style").select("*")
       .eq("conversation_id", chatId).maybeSingle<StyleRow>();
     if (error || version !== readVersion.current) return;
     activePin.current = data?.pinned_message_id ?? null;
@@ -51,5 +51,5 @@ export function useSharedChatStyle(chatId: string) {
     };
   }, [chatId, invalidate, refresh, subscribe, supabase]);
 
-  return { theme: style?.theme ?? null, pin: pin?.id === style?.pinned_message_id ? pin : null, refresh };
+  return { wallpaper: style?.wallpaper_path ?? null, theme: style?.theme ?? null, pin: pin?.id === style?.pinned_message_id ? pin : null, refresh };
 }

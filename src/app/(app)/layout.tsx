@@ -1,3 +1,5 @@
+import { ChooseName } from "@/components/auth/choose-name";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppLockGate } from "@/components/app-lock/app-lock-gate";
@@ -13,6 +15,9 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const access = await requireActiveUser();
   // A password set by the administrator is temporary.
   if (access.must_change_password) redirect("/set-password");
+  const client = await getSupabaseServerClient();
+  const { data: profile, error } = await client.from("profiles").select("*").eq("id", access.user_id).single();
+  if (error) throw error;
   const settings = await getSettings();
   // Set on devices where someone turned on app lock: start locked, so the
   // page never shows messages before the lock screen appears.
@@ -25,7 +30,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   };
   return (
     <AppProvider access={access} settings={settings} plusPayment={plusPayment}>
-      <AppLockGate initiallyLocked={lockCookie}>{children}</AppLockGate>
+      <AppLockGate initiallyLocked={lockCookie}>{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
     </AppProvider>
   );
 }

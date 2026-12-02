@@ -205,7 +205,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const shared = useSharedChatStyle(conversationId);
   const [appearance, setAppearance] = useState<ChatAppearance>({ wallpaper_path: null, bubble_color: null });
   const [burst, setBurst] = useState(0);
-  const { url: wallpaperUrl } = useSignedUrl(AVATARS_BUCKET, appearance.wallpaper_path);
+  const { url: wallpaperUrl } = useSignedUrl(isGroup ? AVATARS_BUCKET : "chat-wallpapers", isGroup ? appearance.wallpaper_path : shared.wallpaper);
   const { rows: specialDates, reload: reloadDates } = useLiveRows<SpecialDate>("special_dates", conversationId, () =>
     listSpecialDates(supabase, conversationId),
   );
@@ -964,7 +964,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
         conversationId={conversationId}
         appearance={appearance}
         sharedTheme={shared.theme}
-        allowSharedTheme={!isGroup}
+        sharedWallpaper={shared.wallpaper}
+        allowSharedTheme={summary?.kind === "direct"}
         onSharedChanged={shared.refresh}
         open={panel === "look"}
         onOpenChange={(o) => setPanel(o ? "look" : null)}

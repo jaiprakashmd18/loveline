@@ -34,6 +34,7 @@ export function AppearanceDialog({
   onOpenChange,
   onChanged,
   sharedTheme,
+  sharedWallpaper,
   allowSharedTheme,
   onSharedChanged,
 }: {
@@ -42,6 +43,7 @@ export function AppearanceDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onChanged: (next: ChatAppearance) => void;
+  sharedWallpaper: string | null;
   sharedTheme: SharedChatTheme | null;
   allowSharedTheme: boolean;
   onSharedChanged: () => Promise<void>;
@@ -49,7 +51,8 @@ export function AppearanceDialog({
   const { supabase, access, reportError } = useApp();
   const [busy, setBusy] = useState<"wallpaper" | "color" | "shared" | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { url: preview } = useSignedUrl(AVATARS_BUCKET, appearance.wallpaper_path);
+  const wallpaper = allowSharedTheme ? sharedWallpaper : appearance.wallpaper_path;
+  const { url: preview } = useSignedUrl(allowSharedTheme ? "chat-wallpapers" : AVATARS_BUCKET, wallpaper);
   // Saves always start from the latest look, so a quick colour change and
   // wallpaper change can't undo each other.
   const latest = useRef(appearance);
@@ -58,6 +61,12 @@ export function AppearanceDialog({
   }, [appearance]);
 
   async function save(change: Partial<ChatAppearance>) {
+    if (allowSharedTheme && change.wallpaper_path !== undefined) {
+      const { error } = await supabase.rpc("set_shared_wallpaper", { p_chat: conversationId, p_path: change.wallpaper_path });
+      if (error) throw error;
+      await onSharedChanged();
+      return;
+    }
     const before = latest.current;
     const next = { ...before, ...change };
     await setChatAppearance(supabase, conversationId, next.wallpaper_path, next.bubble_color);
@@ -85,7 +94,14 @@ export function AppearanceDialog({
     setBusy("wallpaper");
     try {
       const blob = await prepareWallpaper(file);
-      const path = await uploadAvatarFile(supabase, `users/${access.user_id}`, blob);
+      let path: string;
+      if (allowSharedTheme) {
+        path = [conversationId, access.user_id, crypto.randomUUID()+".jpg"].join("/");
+        const { error } = await supabase.storage.from("chat-wallpapers").upload(path, blob, { contentType: "image/jpeg" });
+        if (error) throw error;
+      } else {
+        path = await uploadAvatarFile(supabase, `users/${access.user_id}`, blob);
+      }
       await save({ wallpaper_path: path });
       toast.success("Wallpaper set");
     } catch (err) {
@@ -115,12 +131,12 @@ export function AppearanceDialog({
           <DialogTitle className="flex items-center gap-2">
             <Palette className="size-5" aria-hidden /> Chat look
           </DialogTitle>
-          <DialogDescription>Your wallpaper and bubble colour for this chat, on all your devices.</DialogDescription>
+          <DialogDescription>{allowSharedTheme ? "Either person can change the wallpaper for both of you." : "Choose your wallpaper and bubble colour."}</DialogDescription>
         </DialogHeader>
 
         {allowSharedTheme && <section className="grid gap-2">
           <h3 className="text-sm font-medium">Shared theme</h3>
-          <p className="text-xs text-muted-foreground">Both people share the theme colors. Your wallpaper photo appears over the theme just for you.</p>
+          <p className="text-xs text-muted-foreground">Your shared wallpaper appears over the theme colours.</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(CHAT_THEMES).map(([id, name]) => (
               <Button key={id} size="sm" variant={sharedTheme === id ? "default" : "outline"}
@@ -150,7 +166,7 @@ export function AppearanceDialog({
               <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => fileRef.current?.click()}>
                 {busy === "wallpaper" ? <Spinner /> : <ImagePlus />} Choose photo
               </Button>
-              {appearance.wallpaper_path && (
+              {wallpaper && (
                 <Button
                   variant="ghost"
                   size="sm"
