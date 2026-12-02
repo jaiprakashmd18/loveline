@@ -1,3 +1,4 @@
+import { SeasonalSnow } from "@/components/seasonal-snow";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { NativeBridge } from "@/components/native/native-bridge";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <SeasonalSnow />
         <Toaster
           theme="dark"
           position="top-center"

@@ -345,3 +345,30 @@ html[data-keyboard="open"] .app-shell {
   background-repeat: no-repeat;
   background-size: cover;
 }
+
+.seasonal-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.seasonal-snow span {
+  position: absolute;
+  top: -8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #effcf8;
+  box-shadow: 0 0 3px #223f36;
+  animation: seasonal-snowfall linear infinite;
+}
+
+@keyframes seasonal-snowfall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(25px, calc(100dvh + 12px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow { display: none; }
+}
