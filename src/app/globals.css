@@ -7,7 +7,7 @@
 @custom-variant split (@media (min-width: 768px) and (min-height: 500px));
 
 /*
- * Design tokens for the plum and rose palette. Conversation color overrides
+ * Design tokens for the light and green-black dark palettes. Conversation color overrides
  * remain independent of the default bubble colors.
  */
 :root {
@@ -46,37 +46,38 @@
 }
 
 .dark {
-  --background: #120b11;
-  --foreground: #fbeaf1;
-  --grouped: #0d080c;
-  --card: #20101a;
-  --card-foreground: #fbeaf1;
-  --popover: #281420;
-  --popover-foreground: #fbeaf1;
-  --primary: #f6a8bb;
-  --primary-foreground: #2b101c;
-  --secondary: #361927;
-  --secondary-foreground: #fbeaf1;
-  --muted: #26131e;
-  --muted-foreground: #c9a6b8;
-  --accent: #3b1c2c;
-  --accent-foreground: #fff0f4;
+  --background: #0a110e;
+  --foreground: #f2fbee;
+  --grouped: #0a0d0a;
+  --card: #182016;
+  --card-foreground: #f2fbee;
+  --popover: #1e281b;
+  --popover-foreground: #f2fbee;
+  --primary: #cdf6b2;
+  --primary-foreground: #1d2b17;
+  --secondary: #273621;
+  --secondary-foreground: #f2fbee;
+  --muted: #1c2619;
+  --muted-foreground: #b7c9b0;
+  --accent: #2b3b25;
+  --accent-foreground: #f7fff2;
   --destructive: #a52847;
   --destructive-foreground: #fff1f4;
   --success: #68cf9f;
-  --border: #472637;
-  --input: #331927;
-  --ring: #f6a8bb;
-  --bubble-mine: #7d2849;
-  --bubble-mine-foreground: #fff2f5;
-  --bubble-theirs: #321823;
-  --bubble-theirs-foreground: #fbeaf1;
-  --sidebar: #170c14;
-  --glass: rgb(36 17 29 / 0.78);
-  --glass-strong: rgb(42 20 33 / 0.92);
-  --glass-border: rgb(246 168 187 / 0.15);
+  --border: #36472f;
+  --input: #253321;
+  --ring: #cdf6b2;
+  --bubble-mine: #517d3a;
+  --bubble-mine-foreground: #f8fff4;
+  --bubble-theirs: #24321e;
+  --bubble-theirs-foreground: #f2fbee;
+  --sidebar: #111710;
+  --glass: rgb(23 36 27 / 0.78);
+  --glass-strong: rgb(25 42 30 / 0.92);
+  --glass-border: rgb(185 228 169 / 0.15);
   --glass-shadow: 0 12px 40px rgb(0 0 0 / 0.55);
 }
+
 
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto,
@@ -276,9 +277,9 @@ html[data-keyboard="open"] .app-shell {
 
 .login-brand {
   background:
-    radial-gradient(ellipse at 18% 108%, #752441 0%, transparent 56%),
-    radial-gradient(ellipse at 100% 0%, #4c1b35 0%, transparent 52%),
-    #190b16;
+    radial-gradient(ellipse at 18% 108%, #4b7534 0%, transparent 56%),
+    radial-gradient(ellipse at 100% 0%, #334c29 0%, transparent 52%),
+    #121911;
 }
 
 .conversation-canvas {
