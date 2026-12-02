@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
+import { WelcomeSupport } from "@/components/welcome-support";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { MessageRequests } from "@/components/chat/message-requests";
 import { NewConversationDialog } from "@/components/chat/new-conversation-dialog";
@@ -113,6 +115,13 @@ export function Sidebar() {
         )}
       </nav>
 
+      <Dialog>
+        <DialogTrigger className="mx-4 mb-2 self-start py-2 text-sm underline">Report a bug or urgent issue</DialogTrigger>
+        <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
+          <DialogTitle>Contact Jai</DialogTitle>
+          <WelcomeSupport />
+        </DialogContent>
+      </Dialog>
       <MessageRequests open={requestsOpen} onOpenChange={setRequestsOpen} />
       <NewConversationDialog open={newOpen} onOpenChange={setNewOpen} />
     </>
