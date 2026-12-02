@@ -1,3 +1,4 @@
+import { AnnouncementForm } from "@/components/admin/announcement-form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ export default async function AdminOverviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
         <p className="text-sm text-muted-foreground">Usage and access at a glance. No message content is shown here.</p>
       </div>
+      <AnnouncementForm />
       <section aria-label="Access" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Approved accounts" value={stats.allowlist_total} />
         <Stat label="Access requests waiting" value={typeof pending === "number" ? pending : 0} hint="See Access requests" />

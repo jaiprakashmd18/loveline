@@ -1,3 +1,4 @@
+import { deliverNoticeEmails } from "@/lib/notice-email.server";
 import { timingSafeEqual } from "node:crypto";
 import { handleRouteError, jsonError } from "@/lib/errors";
 import { removeStorageObjects } from "@/lib/storage.server";
@@ -23,6 +24,7 @@ export async function GET(request: Request) {
     if (error) throw error;
     const result = data as { messages_deleted: number; audit_deleted: number; storage_paths: string[] };
     const filesRemoved = await removeStorageObjects(service, result.storage_paths ?? []);
+    if (process.env.RESEND_API_KEY && process.env.INVITE_FROM_EMAIL) await deliverNoticeEmails();
     return Response.json({
       ok: true,
       messagesDeleted: result.messages_deleted,

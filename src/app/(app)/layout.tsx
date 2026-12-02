@@ -1,3 +1,4 @@
+import { ServiceAnnouncements } from "@/components/service-announcements";
 import { ChooseName } from "@/components/auth/choose-name";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
@@ -30,7 +31,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   };
   return (
     <AppProvider access={access} settings={settings} plusPayment={plusPayment}>
-      <AppLockGate initiallyLocked={lockCookie}>{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
+      <AppLockGate initiallyLocked={lockCookie}><ServiceAnnouncements />{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
     </AppProvider>
   );
 }
