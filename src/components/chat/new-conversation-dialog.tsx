@@ -1,5 +1,6 @@
 "use client";
 
+import { OfficialBadge } from "@/components/official-badge";
 import { ArrowLeft, Check, Copy, Mail, Share2, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -303,7 +304,7 @@ function PeoplePicker({
                   >
                     <Avatar name={name} seed={p.id} path={p.avatar_path} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{name}</span>
+                      <span className="block truncate font-medium">{name}<OfficialBadge email={p.email} /></span>
                       <span className="block truncate text-xs text-muted-foreground">{p.email}</span>
                     </span>
                     {pending === p.id && <Spinner />}

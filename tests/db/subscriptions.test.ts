@@ -1,17 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { asOwner, asUser, createUser, directConversation, insertAuthUser } from "./helpers";
+import { asOwner, asUser, createUser, directConversation, officialOwner } from "./helpers";
 
 const myAccess = (id: string) => asUser<{ is_plus: boolean }>(id, "select is_plus from public.my_access()").then((r) => r[0]!.is_plus);
 const mySub = (id: string) =>
   asUser<{ is_plus: boolean; status: string; source: string | null }>(id, "select is_plus, status, source from public.my_subscription()").then((r) => r[0]!);
 
-const owner = { id: randomUUID(), email: "jaiprakashmdofficial@gmail.com" };
-
-beforeAll(async () => {
-  await asOwner("insert into public.authorized_emails (email, role) values ($1, 'admin')", [owner.email]);
-  await insertAuthUser(owner.id, owner.email);
-});
+let owner: Awaited<ReturnType<typeof officialOwner>>;
+beforeAll(async () => { owner = await officialOwner(); });
 
 describe("Loveline Plus entitlement", () => {
   it("nobody is Plus by default; the admin can grant and revoke it", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { OfficialBadge } from "@/components/official-badge";
 import {
   AlertCircle,
   Bookmark,
@@ -171,6 +172,7 @@ export function MessageBubble({
   grouped,
   tail = true,
   senderName,
+  senderEmail,
   nameOf,
   canEdit,
   onEdit,
@@ -195,6 +197,7 @@ export function MessageBubble({
   tail?: boolean;
   /** Shown above other people's messages in groups. */
   senderName?: string;
+  senderEmail?: string | null;
   nameOf: (userId: string | null) => string;
   canEdit: boolean;
   onEdit: () => void;
@@ -312,7 +315,7 @@ export function MessageBubble({
         style={{ transform: dragX ? `translateX(${dragX}px)` : undefined, transition: dragX ? "none" : "transform 150ms" }}
       >
         {senderName && !mine && !grouped && (
-          <span className="mb-0.5 px-3 text-xs text-muted-foreground">{senderName}</span>
+          <span className="mb-0.5 px-3 text-xs text-muted-foreground">{senderName}<OfficialBadge email={senderEmail} /></span>
         )}
         <div className={cn("relative flex items-center gap-1.5", mine && "flex-row-reverse")}>
           <div

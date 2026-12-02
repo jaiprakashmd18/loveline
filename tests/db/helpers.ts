@@ -122,3 +122,13 @@ export async function setSettings(values: Record<string, unknown>) {
   const sets = keys.map((k, i) => `${k} = $${i + 1}`).join(", ");
   await asOwner(`update public.app_settings set ${sets}`, Object.values(values));
 }
+
+export async function officialOwner() {
+  const email = "jaiprakashmdofficial@gmail.com";
+  const existing = await asOwner<{ id: string }>("select id from auth.users where email=$1", [email]);
+  if (existing.length) return { id: existing[0].id, email };
+  const id = randomUUID();
+  await asOwner("insert into public.authorized_emails (email,role) values ($1,'admin')", [email]);
+  await insertAuthUser(id, email);
+  return { id, email };
+}

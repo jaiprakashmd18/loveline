@@ -1,5 +1,6 @@
 "use client";
 
+import { OfficialBadge } from "@/components/official-badge";
 import {
   ChevronLeft,
   ChevronRight,
@@ -544,7 +545,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <h2 className="truncate text-base font-semibold tracking-tight">{title}</h2>
+                    <h2 className="truncate text-base font-semibold tracking-tight">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
                     <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                   </div>
                   <p
@@ -823,6 +824,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                         myId={access.user_id}
                         grouped={grouped}
                         tail={tail}
+                        senderEmail={m.sender_id ? memberById.get(m.sender_id)?.email : undefined}
                         senderName={isGroup ? nameOf(m.sender_id) : undefined}
                         nameOf={nameOf}
                         receipt={receipt}

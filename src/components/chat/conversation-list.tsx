@@ -1,5 +1,6 @@
 "use client";
 
+import { OfficialBadge } from "@/components/official-badge";
 import { Film, ImageIcon, Mic, Paperclip, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -309,7 +310,7 @@ function ConversationRow({
         </span>
         <div className="min-w-0 flex-1 py-1.5 pl-1">
           <div className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.01em]">{name}</span>
+            <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.01em]">{name}{c.kind === "direct" && <OfficialBadge email={c.other_email} />}</span>
             {c.last_message_created_at && (
               <time dateTime={c.last_message_created_at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
                 {formatListTime(c.last_message_created_at)}
