@@ -95,3 +95,10 @@ export function CallButtons({ chat, peer }: { chat: string; peer: string }) {
       onClick={() => start?.(chat, peer, mode)}>{mode === "voice" ? <Phone /> : <Video />}</Button>)}
   </div>;
 }
+
+export function CallBack({ chat, peer, mode }: { chat: string; peer: string; mode: CallMode }) {
+  const start = useContext(Context);
+  return <Button variant="outline" size="sm" disabled={!start} onClick={() => start?.(chat, peer, mode)}>
+    <Phone /> Call back
+  </Button>;
+}

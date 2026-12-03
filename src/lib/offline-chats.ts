@@ -7,7 +7,7 @@ const ownerKey = prefix + "session";
 export function clearOfflineChats() {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix)) localStorage.removeItem(key);
+      if (key.startsWith(prefix) || key.startsWith("loveline:outbox:")) localStorage.removeItem(key);
     }
   } catch { /* Browser storage can be disabled. */ }
 }
@@ -24,7 +24,7 @@ export function pruneOfflineChats(ids: Set<string>) {
   } catch { /* Storage unavailable. */ }
 }
 
-export function saveOfflineChat(user: string, id: string, title: string, messages: UiMessage[], nameOf: (id: string | null) => string) {
+export function saveOfflineChat(user: string, id: string, title: string, messages: UiMessage[], nameOf: (id: string | null) => string, writable = false) {
   try {
     const session = document.cookie.split("; ").find(c => c.startsWith("offline_session="))?.slice(16);
     if (!session?.startsWith(user + ".") || document.cookie.split("; ").includes("app_lock=1") || localStorage.getItem("app-lock:v1:" + user)) return;
@@ -40,6 +40,6 @@ export function saveOfflineChat(user: string, id: string, title: string, message
       .map(k => ({ k, time: Number(JSON.parse(localStorage.getItem(k) || "{}").time) }))
       .sort((a, b) => b.time - a.time);
     for (const { k } of entries.slice(11)) localStorage.removeItem(k);
-    localStorage.setItem(key, JSON.stringify({ title, time: Date.now(), rows }));
+    localStorage.setItem(key, JSON.stringify({ title, writable, time: Date.now(), rows }));
   } catch { /* Quota or privacy settings must never interrupt the online chat. */ }
 }

@@ -1,3 +1,4 @@
+import { OutboxDelivery } from "@/components/chat/text-outbox";
 import { ServiceAnnouncements } from "@/components/service-announcements";
 import { ChooseName } from "@/components/auth/choose-name";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -31,7 +32,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   };
   return (
     <AppProvider access={access} settings={settings} plusPayment={plusPayment}>
-      <AppLockGate initiallyLocked={lockCookie}><ServiceAnnouncements />{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
+      <AppLockGate initiallyLocked={lockCookie}><OutboxDelivery /><ServiceAnnouncements />{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
     </AppProvider>
   );
 }

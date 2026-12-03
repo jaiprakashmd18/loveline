@@ -47,6 +47,7 @@ export type AttachmentKind = "image" | "audio" | "video" | "file";
 
 /** Group events shown as centered notes ("Alex added Sam"). */
 export type SystemEvent =
+  | { type: "missed_call"; mode: "voice" | "video"; caller: string; recipient: string }
   | { type: "group_created"; title: string }
   | { type: "member_added"; user_id: string }
   | { type: "member_removed"; user_id: string }

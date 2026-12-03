@@ -30,7 +30,9 @@ import { toast } from "sonner";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
-import { CallButtons } from "./call-provider";
+import { enqueue } from "../../../public/offline-outbox.js";
+import { TextOutbox } from "./text-outbox";
+import { CallBack, CallButtons } from "./call-provider";
 import { Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
 import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
@@ -376,11 +378,23 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   const title = summary ? conversationName(summary) : displayNameOf(null, null);
   useEffect(() => {
-    if (summary && !loading && !error) saveOfflineChat(access.user_id, conversationId, title, messages, nameOf);
+    if (summary && !loading && !error) saveOfflineChat(access.user_id, conversationId, title, messages, nameOf, summary.kind === "group" || (summary.other_is_active && !isOfficialAccount(summary.other_email)));
   }, [access.user_id, conversationId, title, summary, messages, nameOf, loading, error]);
   const editWindowMs = (settings?.edit_window_minutes ?? 15) * 60_000;
   const officialUpdates = summary?.kind === "direct" && isOfficialAccount(summary.other_email);
   const otherInactive = summary?.kind === "direct" ? !summary.other_is_active : false;
+
+  useEffect(() => {
+    if (summary?.kind !== "direct") return;
+    const collect = () => {
+      if (navigator.onLine && !document.hidden) void supabase.rpc("collect_missed_calls", { p_chat: conversationId })
+        .then(({ data }) => { if (data > 0) void reload(); });
+    };
+    collect();
+    const timer = setInterval(collect, 15000);
+    document.addEventListener("visibilitychange", collect);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", collect); };
+  }, [supabase, conversationId, summary?.kind, reload]);
 
   const typingText = formatTyping(typingIds.map((id) => (isGroup ? nameOf(id) : "")).filter(Boolean));
   const subtitle = (() => {
@@ -484,6 +498,16 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   const handleSend = useCallback(
     (body: string, files: PendingFile[]) => {
+      if (!navigator.onLine) {
+        if (files.length || replyingTo) {
+          toast.error("Reconnect to send attachments or quoted replies.");
+          return false;
+        }
+        try { enqueue(access.user_id, conversationId, body); }
+        catch (error) { reportError(error, "Could not save the offline message."); return false; }
+        notifyStopped();
+        return true;
+      }
       if (files.some((f) => f.viewOnce)) {
         // A view-once photo travels alone; any text follows as its own message.
         send("", files, null);
@@ -494,7 +518,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
       setReplyingTo(null);
       notifyStopped();
     },
-    [send, replyingTo, notifyStopped],
+    [send, replyingTo, notifyStopped, access.user_id, conversationId, reportError],
   );
 
   const replyState: ReplyingState | null = replyingTo
@@ -826,6 +850,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       <Fragment key={m.id}>
                         {divider}
                         <SystemMessage event={m.system_event} actorId={m.sender_id} nameOf={nameOf} />
+                        {m.system_event.type === "missed_call" && m.system_event.recipient === access.user_id && !officialUpdates && !otherInactive &&
+                          <div className="text-center"><CallBack chat={conversationId} peer={m.system_event.caller} mode={m.system_event.mode} /></div>}
                       </Fragment>
                     );
                   }
@@ -916,6 +942,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
         </div>
         <div className="relative z-10 shrink-0 border-t bg-background">
+          <TextOutbox chat={conversationId} />
           {officialUpdates ? (
             <div className="px-4 py-3 text-center">
               <p className="text-sm font-semibold">Official Loveline updates</p>

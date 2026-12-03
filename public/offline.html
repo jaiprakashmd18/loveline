@@ -12,7 +12,8 @@ button{background:#212b1f;border:1px solid #53674b;border-radius:1rem;padding:.8
 small{display:block;color:#cae4be;margin-bottom:.25rem}
 </style></head>
 <body><main><h1 id="title">Offline chats</h1><p id="status" role="status"></p><div id="content"></div><a href="/chat">Reconnect to messages</a></main>
-<script>
+<script type="module">
+import { enqueue, queued, revise } from "/offline-outbox.js";
 const prefix = "loveline:offline:";
 const heading = document.getElementById("title");
 const statusLine = document.getElementById("status");
@@ -50,6 +51,28 @@ function render() {
         const meta = document.createElement("small");
         meta.textContent = row.who + " · " + new Date(row.at).toLocaleString();
         bubble.append(meta, document.createTextNode(row.text)); content.append(bubble);
+      }
+      const user = session.split(".")[0];
+      for (const row of queued(user).filter(item => item.chat === chat.id)) {
+        const line = document.createElement("p");
+        line.textContent = row.body + " · " + ({waiting:"Waiting for internet",sending:"Confirming delivery",failed:"Could not send"}[row.state]);
+        content.append(line);
+        if (row.state !== "sending") {
+          button("Edit", async () => {
+            const value = prompt("Edit queued message",row.body);
+            if (value !== null) { await revise(user,row.id,value); render(); }
+          });
+          button("Cancel", async () => { await revise(user,row.id,null); render(); });
+        }
+      }
+      if (chat.writable) {
+        const input = document.createElement("textarea");
+        input.maxLength = 4000; input.placeholder = "Write an offline message";
+        input.setAttribute("aria-label","Offline message"); content.append(input);
+        button("Queue message", () => {
+          try { enqueue(user,chat.id,input.value); render(); }
+          catch (error) { statusLine.textContent = error.message; }
+        });
       }
       if (!chat.rows.length) statusLine.textContent += " · No saved text messages";
     } else if (chats.length) {

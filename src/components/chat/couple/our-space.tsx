@@ -11,6 +11,7 @@ import { listDailyAnswers } from "@/lib/data/couple";
 import { localDateString } from "@/lib/dates";
 import { questionText, questionIndexFor } from "@/lib/love";
 import type { DailyAnswer } from "@/types/app";
+import { OpenTogether } from "./open-together";
 import { CoupleActivities } from "@/components/chat/couple/couple-activities";
 import { SongCard } from "@/components/chat/song-card";
 import { VoicePlayer } from "@/components/chat/voice-player";
@@ -188,6 +189,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
               {dailyOpen && <DailyQuestionDialog conversationId={conversationId} answers={answers} otherName={conversationName(conversation)}
                 nameOf={id=>id===member.user_id ? "You" : conversationName(conversation)} open onOpenChange={setDailyOpen}
                 onAnswered={()=>{void load().catch(reportError);}} />}</section>}
+            {plus && <OpenTogether chat={conversationId} />}
             {plus && <CoupleActivities key={conversationId} chat={conversationId} plans={plans} memories={memories} onBooked={load} />}
             {pinned.length > 0 && (
               <section className="grid gap-3">
