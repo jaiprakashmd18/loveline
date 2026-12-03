@@ -1,5 +1,6 @@
 "use client";
 
+import { isOfficialAccount } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import {
   ChevronLeft,
@@ -170,7 +171,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [forwardBusy, setForwardBusy] = useState(false);
   const forwardLock = useRef(false);
   const forwardDestinations = forwarding ? conversations.filter(c =>
-    c.id !== conversationId && (c.kind === "group" || c.other_is_active)) : [];
+    c.id !== conversationId && (c.kind === "group" || (c.other_is_active && !isOfficialAccount(c.other_email)))) : [];
 
   async function forwardTo(destination: string) {
     if (!forwarding || forwardLock.current) return;
@@ -378,6 +379,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     if (summary && !loading && !error) saveOfflineChat(access.user_id, conversationId, title, messages, nameOf);
   }, [access.user_id, conversationId, title, summary, messages, nameOf, loading, error]);
   const editWindowMs = (settings?.edit_window_minutes ?? 15) * 60_000;
+  const officialUpdates = summary?.kind === "direct" && isOfficialAccount(summary.other_email);
   const otherInactive = summary?.kind === "direct" ? !summary.other_is_active : false;
 
   const typingText = formatTyping(typingIds.map((id) => (isGroup ? nameOf(id) : "")).filter(Boolean));
@@ -597,8 +599,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 <Skeleton className="h-4 w-24 rounded-full" />
               </div>
             )}
-            {!isGroup && !otherInactive && summary?.other_user_id && <CallButtons chat={conversationId} peer={summary.other_user_id} />}
-            {!isGroup && summary && (
+            {!isGroup && !officialUpdates && !otherInactive && summary?.other_user_id && <CallButtons chat={conversationId} peer={summary.other_user_id} />}
+            {!isGroup && !officialUpdates && summary && (
               <Button asChild size="icon-sm" variant="ghost" className="shrink-0 text-primary">
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
               </Button>
@@ -606,7 +608,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             <div className="shrink-0">
               {summary && (
                 <div className="flex h-10 items-center gap-0.5 rounded-xl border bg-card px-1">
-                <DropdownMenu>
+                {!officialUpdates && <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
@@ -629,7 +631,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
-                </DropdownMenu>
+                </DropdownMenu>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon-sm" aria-label="More" className="relative size-8 rounded-full text-primary hover:bg-foreground/10">
@@ -643,6 +645,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     <DropdownMenuItem onSelect={() => setSearching(true)}>
                       <Search /> Search in chat
                     </DropdownMenuItem>
+                    {!officialUpdates && <>
                     <DropdownMenuItem onSelect={() => setPanel("mood")}>
                       <Smile /> My mood
                     </DropdownMenuItem>
@@ -708,6 +711,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     <DropdownMenuItem onSelect={() => setPanel("look")}>
                       <Palette /> Chat look
                     </DropdownMenuItem>
+                    </>}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => setInfoOpen(true)}>
                       <Info /> {isGroup ? "Group info" : "Contact info"}
@@ -881,7 +885,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                           });
                         } : undefined}
                         onForward={canForward(m) ? () => setForwarding({ id: m.id, keys: new Map() }) : undefined}
-                        onReply={() => {
+                        onReply={officialUpdates ? undefined : () => {
                           setEditing(null);
                           setReplyingTo(m);
                         }}
@@ -912,7 +916,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
         </div>
         <div className="relative z-10 shrink-0 border-t bg-background">
-          <Composer
+          {officialUpdates ? (
+            <div className="px-4 py-3 text-center">
+              <p className="text-sm font-semibold">Official Loveline updates</p>
+              <p className="text-xs text-muted-foreground">Only Jai can post here. <button className="underline" onClick={() => setPanel("support")}>Contact support</button></p>
+            </div>
+          ) : <Composer
             disabled={loading || otherInactive}
             disabledReason={otherInactive ? `${title} no longer has access, so you can't send new messages.` : undefined}
             attachmentsEnabled={settings?.attachments_enabled ?? false}
@@ -926,7 +935,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             onCancelEdit={() => setEditing(null)}
             onCancelReply={() => setReplyingTo(null)}
             onTyping={notifyTyping}
-          />
+          />}
         </div>
       </div>
 

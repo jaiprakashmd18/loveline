@@ -206,7 +206,7 @@ export function MessageBubble({
   onDelete: () => void;
   onRetry: () => void;
   onDiscard: () => void;
-  onReply: () => void;
+  onReply?: () => void;
   onForward?: () => void;
   onSaveMemory?: () => void;
   onPin?: () => void;
@@ -268,12 +268,12 @@ export function MessageBubble({
       touch.current = null;
       return;
     }
-    if (dx > 8) start.active = true;
+    if (onReply && dx > 8) start.active = true;
     if (start.active) setDragX(Math.max(0, Math.min(dx, 80)));
   };
   const onTouchEnd = () => {
     if (touch.current?.timer) clearTimeout(touch.current.timer);
-    if (dragX > 56) {
+    if (onReply && dragX > 56) {
       navigator.vibrate?.(15);
       onReply();
     }
@@ -465,9 +465,9 @@ export function MessageBubble({
                   ))}
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={onReply}>
+                {onReply && <DropdownMenuItem onSelect={onReply}>
                   <Reply /> Reply
-                </DropdownMenuItem>
+                </DropdownMenuItem>}
                 {onForward && <DropdownMenuItem onSelect={onForward}><Forward /> Forward</DropdownMenuItem>}
                 {onPin && <DropdownMenuItem onSelect={onPin}><Pin /> {pinned ? "Unpin message" : "Pin message"}</DropdownMenuItem>}
                 {onSaveMemory && <DropdownMenuItem onSelect={onSaveMemory}><Bookmark /> {song ? "Save song to Our Space" : "Save to Memories"}</DropdownMenuItem>}

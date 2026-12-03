@@ -19,3 +19,12 @@ it("publishes once, limits publishing to the verified owner and hides the recipi
   await asOwner("update public.service_announcements set expires_at=now() where id=$1",[id]);
   expect(await asUser(member.id,"select id from public.service_announcements where id=$1",[id])).toHaveLength(0);
 });
+
+it("allows official updates and rejects replies even from another admin", async () => {
+  const owner = await officialOwner();
+  const recipient = await createUser({ role: "admin" });
+  const [thread] = await asUser(owner.id, "select chat_id from public.request_direct_chat($1)", [recipient.id]);
+  const send = "select id from public.send_message($1,$2,'Update','[]',null)";
+  expect(await asUser(owner.id, send, [thread.chat_id,randomUUID()])).toHaveLength(1);
+  await expect(asUser(recipient.id, send, [thread.chat_id,randomUUID()])).rejects.toThrow(/verified Loveline owner/);
+});
