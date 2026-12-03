@@ -4,6 +4,7 @@ import { OfficialBadge } from "@/components/official-badge";
 import {
   AlertCircle,
   Bookmark,
+  Forward,
   Check,
   CheckCheck,
   Clock,
@@ -180,6 +181,7 @@ export function MessageBubble({
   onRetry,
   onDiscard,
   onReply,
+  onForward,
   onSaveMemory,
   onPin,
   pinned,
@@ -205,6 +207,7 @@ export function MessageBubble({
   onRetry: () => void;
   onDiscard: () => void;
   onReply: () => void;
+  onForward?: () => void;
   onSaveMemory?: () => void;
   onPin?: () => void;
   pinned?: boolean;
@@ -465,6 +468,7 @@ export function MessageBubble({
                 <DropdownMenuItem onSelect={onReply}>
                   <Reply /> Reply
                 </DropdownMenuItem>
+                {onForward && <DropdownMenuItem onSelect={onForward}><Forward /> Forward</DropdownMenuItem>}
                 {onPin && <DropdownMenuItem onSelect={onPin}><Pin /> {pinned ? "Unpin message" : "Pin message"}</DropdownMenuItem>}
                 {onSaveMemory && <DropdownMenuItem onSelect={onSaveMemory}><Bookmark /> {song ? "Save song to Our Space" : "Save to Memories"}</DropdownMenuItem>}
                 {message.body && !special && (

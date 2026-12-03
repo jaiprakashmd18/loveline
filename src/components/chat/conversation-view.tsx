@@ -76,6 +76,7 @@ import { useLiveRows } from "@/hooks/use-live-rows";
 import { useSignedUrl } from "@/hooks/use-signed-url";
 import { useTyping } from "@/hooks/use-typing";
 import { AVATARS_BUCKET } from "@/lib/constants";
+import { canForward, forwardMessage } from "@/lib/data/forward";
 import { deleteChatForMe, listConversationMembers } from "@/lib/data/chat";
 import {
   getChatAppearance,
@@ -165,6 +166,32 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [locating, setLocating] = useState(false);
   const router = useRouter();
   const [infoOpen, setInfoOpen] = useState(false);
+  const [forwarding, setForwarding] = useState<{ id: string; keys: Map<string,string> } | null>(null);
+  const [forwardBusy, setForwardBusy] = useState(false);
+  const forwardLock = useRef(false);
+  const forwardDestinations = forwarding ? conversations.filter(c =>
+    c.id !== conversationId && (c.kind === "group" || c.other_is_active)) : [];
+
+  async function forwardTo(destination: string) {
+    if (!forwarding || forwardLock.current) return;
+    forwardLock.current = true;
+    setForwardBusy(true);
+    const key = forwarding.keys.get(destination) ?? crypto.randomUUID();
+    forwarding.keys.set(destination, key);
+    try {
+      const sent = await forwardMessage(supabase, access.user_id, forwarding.id, destination, key);
+      requestPushForMessage(sent.id);
+      refreshSoon();
+      toast.success("Message forwarded");
+      setForwarding(null);
+    } catch (error) {
+      reportError(error, "Could not forward the message.");
+    } finally {
+      forwardLock.current = false;
+      setForwardBusy(false);
+    }
+  }
+
   const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | "support" | null>(null);
   // Loveline Plus: the couple pack is unlocked if either partner subscribes.
   const [otherPlus, setOtherPlus] = useState(false);
@@ -853,6 +880,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                             else void shared.refresh();
                           });
                         } : undefined}
+                        onForward={canForward(m) ? () => setForwarding({ id: m.id, keys: new Map() }) : undefined}
                         onReply={() => {
                           setEditing(null);
                           setReplyingTo(m);
@@ -970,6 +998,21 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
           <DialogTitle>Welcome to Loveline 💚</DialogTitle>
           <WelcomeSupport />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!forwarding} onOpenChange={open => { if (!open && !forwardLock.current) setForwarding(null); }}>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>Forward to a chat</DialogTitle>
+          <div className="grid max-h-[55dvh] gap-1 overflow-y-auto">
+            {forwardDestinations.map(c =>
+              <Button key={c.id} variant="ghost" className="justify-start" disabled={forwardBusy} onClick={() => void forwardTo(c.id)}>
+                <span className="truncate">{conversationName(c)}</span>
+              </Button>
+            )}
+            {forwardDestinations.length === 0 &&
+              <p className="text-sm text-muted-foreground">Start another chat to forward this message.</p>}
+          </div>
+          {forwardBusy && <p role="status">Forwarding…</p>}
         </DialogContent>
       </Dialog>
       <AppearanceDialog
