@@ -670,6 +670,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       <Search /> Search in chat
                     </DropdownMenuItem>
                     {!officialUpdates && <>
+                    {!isGroup && !otherInactive && !isOfficialAccount(access.email) && <DropdownMenuItem asChild><Link href={`/chat/${conversationId}/space#call-planner`}>Find a time to call</Link></DropdownMenuItem>}
                     <DropdownMenuItem onSelect={() => setPanel("mood")}>
                       <Smile /> My mood
                     </DropdownMenuItem>

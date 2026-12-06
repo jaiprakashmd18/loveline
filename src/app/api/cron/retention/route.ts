@@ -25,9 +25,9 @@ export async function GET(request: Request) {
     if (error) throw error;
     const result = data as { messages_deleted: number; audit_deleted: number; storage_paths: string[] };
     const filesRemoved = await removeStorageObjects(service, result.storage_paths ?? []);
-    if (process.env.RESEND_API_KEY && process.env.INVITE_FROM_EMAIL) {
-      try { await deliverSignupAlerts(); }
-      finally { await deliverNoticeEmails(); }
+    if (process.env.RESEND_API_KEY) {
+      try { if (process.env.INVITE_FROM_EMAIL) await deliverSignupAlerts(); }
+      finally { if (process.env.NOTICE_FROM_EMAIL || process.env.INVITE_FROM_EMAIL) await deliverNoticeEmails(); }
     }
     return Response.json({
       ok: true,

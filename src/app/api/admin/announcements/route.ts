@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     assertSameOrigin(request);
     const access = await getAccess();
     if (!access?.is_active || access.must_change_password || (access.role !== "admin" || !isOfficialAccount(access.email))) return jsonError("Official owner access required",403);
-    if (!process.env.RESEND_API_KEY || !process.env.INVITE_FROM_EMAIL) return jsonError("Configure the Resend sender first.",503);
+    if (!process.env.RESEND_API_KEY || !(process.env.NOTICE_FROM_EMAIL || process.env.INVITE_FROM_EMAIL)) return jsonError("Configure the Resend sender first.",503);
     const input = z.union([z.strictObject({retry:z.literal(true)}),z.strictObject({
       id:z.uuid(), title:z.string().trim().min(1).max(100).regex(/^[^\r\n]+$/), body:z.string().trim().min(1).max(1200), expires:z.iso.datetime(),
     })]).parse(await readJson(request));

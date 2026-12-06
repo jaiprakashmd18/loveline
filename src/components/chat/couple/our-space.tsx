@@ -11,6 +11,8 @@ import { listDailyAnswers } from "@/lib/data/couple";
 import { localDateString } from "@/lib/dates";
 import { questionText, questionIndexFor } from "@/lib/love";
 import type { DailyAnswer } from "@/types/app";
+import { CallPlanner } from "./call-planner";
+import { isOfficialAccount } from "@/lib/official-account";
 import { OpenTogether } from "./open-together";
 import { CoupleActivities } from "@/components/chat/couple/couple-activities";
 import { SongCard } from "@/components/chat/song-card";
@@ -173,6 +175,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
               {anniversary && <p className="text-rose-200">Anniversary in {anniversary.daysUntil} days</p>}
 
             </header>
+            {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && <CallPlanner key={conversationId} chat={conversationId} partner={conversationName(conversation)} />}
             {nextPlan && (
               <section className="flex items-start gap-3 rounded-2xl border bg-card p-4">
                 <CalendarHeart className="mt-1 size-5 shrink-0 text-primary" aria-hidden />

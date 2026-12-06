@@ -37,8 +37,9 @@ export async function POST(request: Request) {
             method: "POST",
             headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
             body: JSON.stringify({
-              from, to: [address], subject: "You’re invited to Loveline",
-              text: `Someone invited you to chat on Loveline. Open ${inviteUrl} and sign in with this email.`,
+              from, to: [address], subject: "Your Loveline chat invitation",
+              reply_to: process.env.SUPPORT_REPLY_TO_EMAIL || "jaiprakashmdofficial@gmail.com",
+              text: `You received a chat invitation on Loveline. To respond, open the link and sign in with this email address.\n\n${inviteUrl}\n\nIf you weren’t expecting this invitation, you can ignore it.`,
             }),
             signal: AbortSignal.timeout(8000),
           });
