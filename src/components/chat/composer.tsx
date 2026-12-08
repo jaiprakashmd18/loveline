@@ -29,6 +29,7 @@ export interface ReplyingState {
 export function Composer({
   disabled,
   disabledReason,
+  firstMessagePrompts = false,
   attachmentsEnabled,
   allowViewOnce = false,
   editing,
@@ -43,6 +44,7 @@ export function Composer({
 }: {
   disabled: boolean;
   disabledReason?: string;
+  firstMessagePrompts?: boolean;
   attachmentsEnabled: boolean;
   /** One-to-one chats: a single photo can be sent as view-once. */
   allowViewOnce?: boolean;
@@ -208,6 +210,16 @@ export function Composer({
     <div className="pb-safe px-2 pt-2 sm:px-4">
       <div className="mx-auto w-full max-w-4xl">
         <div className="max-h-[min(30cqh,var(--chat-panel-limit))] overflow-y-auto overscroll-contain px-2">
+          {firstMessagePrompts && !disabled && !body && !files.length && !editing && !replyingTo && (
+            <div className="mb-2 flex flex-wrap gap-2" aria-label="Optional first messages">
+              {["Text me when you get home", "I wish you were here"].map(prompt => (
+                <Button key={prompt} type="button" size="sm" variant="outline" onClick={() => {
+                  setBody(prompt);
+                  textRef.current?.focus();
+                }}>{prompt}</Button>
+              ))}
+            </div>
+          )}
           {editing && (
             <div className="glass mb-2 flex items-center gap-2 rounded-2xl px-3 py-2 text-xs">
               <span className="flex-1">Editing message — Enter to save, Esc to cancel</span>

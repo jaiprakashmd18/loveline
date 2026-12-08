@@ -178,7 +178,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
             </header>
             {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && <CallPlanner key={conversationId} chat={conversationId} partner={conversationName(conversation)} />}
             {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && (
-              <WidgetSharing key={conversationId} chat={conversationId} photo={photo} />
+              <WidgetSharing key={conversationId} chat={conversationId} photos={photos} />
             )}
             {nextPlan && (
               <section className="flex items-start gap-3 rounded-2xl border bg-card p-4">
