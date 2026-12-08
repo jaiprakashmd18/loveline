@@ -73,7 +73,13 @@ export function NativeBridge() {
 
   useEffect(() => {
     if (!isNativeApp()) return;
-    document.documentElement.dataset.native = nativePlatform();
+    const platform = nativePlatform();
+    document.documentElement.dataset.native = platform;
+    if (platform === "ios") {
+      void import("@capacitor/keyboard").then(({ Keyboard }) =>
+        Keyboard.setAccessoryBarVisible({ isVisible: false }),
+      ).catch(() => undefined);
+    }
     const cleanups: Array<() => void> = [];
     let cancelled = false;
     // Listeners are added asynchronously; if the effect was already cleaned up, remove them straight away.
