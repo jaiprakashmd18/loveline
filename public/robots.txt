@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /chat
+Disallow: /admin
+Disallow: /settings
+Disallow: /join/
+Disallow: /api/
+
+Sitemap: https://www.loveline.space/sitemap.xml
