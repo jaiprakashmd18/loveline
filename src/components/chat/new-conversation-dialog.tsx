@@ -33,17 +33,19 @@ type Mode = "chat" | "group" | "invite";
 export function NewConversationDialog({
   open,
   onOpenChange,
+  initialMode = "chat",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialMode?: Mode;
 }) {
-  const [mode, setMode] = useState<Mode>("chat");
+  const [mode, setMode] = useState<Mode>(initialMode);
   return (
     <Dialog
       open={open}
       onOpenChange={(o) => {
         onOpenChange(o);
-        if (!o) setMode("chat");
+        if (!o) setMode(initialMode);
       }}
     >
       <DialogContent className="flex flex-col">

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "./chat-provider";
 import { DirectCall, type Call, type CallMode, type Signal } from "@/lib/direct-call";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
@@ -101,4 +102,12 @@ export function CallBack({ chat, peer, mode }: { chat: string; peer: string; mod
   return <Button variant="outline" size="sm" disabled={!start} onClick={() => start?.(chat, peer, mode)}>
     <Phone /> Call back
   </Button>;
+}
+
+export function CallMenuItems({ chat, peer }: { chat: string; peer: string }) {
+  const start = useContext(Context);
+  return <>
+    <DropdownMenuItem disabled={!start} onSelect={() => start?.(chat, peer, "voice")}><Phone /> Voice call</DropdownMenuItem>
+    <DropdownMenuItem disabled={!start} onSelect={() => start?.(chat, peer, "video")}><Video /> Video call</DropdownMenuItem>
+  </>;
 }
