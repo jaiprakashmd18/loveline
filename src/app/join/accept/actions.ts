@@ -18,6 +18,15 @@ export async function respondToPartnerInvite(form: FormData) {
   if (access.must_change_password) redirect("/set-password");
 
   const supabase = await getSupabaseServerClient();
+  if (token.startsWith("p-")) {
+    const { data: chat, error } = await supabase.rpc("accept_partner_beta_link", { p_token: token.slice(2) });
+    if (error || !chat) {
+      jar.delete(PARTNER_INVITE_COOKIE);
+      redirect("/join/accept?status=expired");
+    }
+    jar.delete(PARTNER_INVITE_COOKIE);
+    redirect(`/chat/${chat}`);
+  }
   const { data, error } = await supabase.rpc("accept_partner_invite", { p_invite: token })
     .single<{ chat_id: string | null; request_status: string }>();
   if (error) redirect("/join/accept?status=unavailable");

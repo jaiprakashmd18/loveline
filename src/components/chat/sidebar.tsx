@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
+import { PartnerInvite } from "./partner-invite";
+import { isOfficialAccount } from "@/lib/official-account";
 import { WelcomeSupport } from "@/components/welcome-support";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ConversationList } from "@/components/chat/conversation-list";
@@ -73,6 +75,7 @@ export function Sidebar() {
             New chat
           </Button>
         </div>
+        {!isOfficialAccount(access.email) && <PartnerInvite />}
         <Button variant="ghost" size="sm" onClick={() => setRequestsOpen(true)} className="mb-1 px-2">
           <Inbox /> Message requests
         </Button>

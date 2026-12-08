@@ -953,6 +953,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             disabled={loading || otherInactive}
             disabledReason={otherInactive ? `${title} no longer has access, so you can't send new messages.` : undefined}
             attachmentsEnabled={settings?.attachments_enabled ?? false}
+            firstMessagePrompts={Boolean(summary) && !isGroup && !hasMore && !error && !messages.some(message => !message.system_event)}
             allowViewOnce={!isGroup}
             editing={editing}
             replyingTo={replyState}

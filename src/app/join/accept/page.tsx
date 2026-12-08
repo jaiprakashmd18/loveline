@@ -10,7 +10,9 @@ export default async function AcceptInvite({ searchParams }: PageProps<"/join/ac
   const { status } = await searchParams;
   const [jar, access] = await Promise.all([cookies(), getAccess()]);
   const active = access?.is_active;
-  const hasInvite = jar.has(PARTNER_INVITE_COOKIE);
+  const invite = jar.get(PARTNER_INVITE_COOKIE)?.value;
+  const hasInvite = Boolean(invite);
+  const partnerLink = invite?.startsWith("p-");
 
   return (
     <main id="main" className="grid min-h-dvh place-items-center bg-grouped p-5">
@@ -18,13 +20,15 @@ export default async function AcceptInvite({ searchParams }: PageProps<"/join/ac
         <h1 className="text-2xl font-semibold">Your Loveline invitation</h1>
         {status === "sent" ? <p>Your chat request was sent. Your partner can accept it from their inbox.</p>
           : status === "closed" ? <p>This chat request is closed.</p>
+          : status === "expired" ? <p>This link is unavailable. Ask your partner for a fresh one.</p>
           : status === "unavailable" ? <p>Use the account that was invited, or ask your partner for a fresh link.</p>
           : !hasInvite ? <p>Open the invite link your partner shared to get started.</p>
+          : partnerLink ? <p>{active ? "Accept to open your private chat together." : "Create an account or log in to accept your partner’s invitation."}</p>
           : active ? <p>Send a chat request to the person who invited you. They can accept it from their inbox.</p>
           : <p>Create an account or sign in with the email your partner invited.</p>}
         {hasInvite && active ? (
           <form action={respondToPartnerInvite} className="flex flex-wrap gap-2">
-            <Button type="submit" name="decision" value="accept">Send chat request</Button>
+            <Button type="submit" name="decision" value="accept">{partnerLink ? "Accept and open chat" : "Send chat request"}</Button>
             <Button type="submit" name="decision" value="later" variant="outline">Skip for now</Button>
           </form>
         ) : hasInvite ? (

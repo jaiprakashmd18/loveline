@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowDown, ArrowRight, Heart, Images, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Heart, Images, Mail, MessageCircle, Sparkles } from "lucide-react";
 import { getAccessState } from "@/lib/access";
 import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
@@ -49,12 +49,11 @@ export default async function Home() {
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
             <h1>A little space<br className={styles.desktopLink} /> <em>for two.</em></h1>
-            <p>Private chats, shared memories, and letters for the moments you miss each other.</p>
+            <p>Text your partner, save the little things, and leave notes for when you miss each other.</p>
             <div className={styles.actions}>
               {member
                 ? <Link className={styles.primary} href="/chat">Open Loveline <ArrowRight size={18} /></Link>
                 : <Link className={styles.primary} href="/signup">Get started <ArrowRight size={18} /></Link>}
-              <a className={styles.explore} href="#features">Explore features <ArrowDown size={16} /></a>
             </div>
           </div>
           <figure className={styles.preview}>
@@ -93,9 +92,8 @@ export default async function Home() {
             <ol>
               <li>Create an account with your email.</li>
               <li>Confirm your email and sign in.</li>
-              <li>Open New chat to find your partner and send a message request.</li>
+              <li>Tap Invite your partner and share the link privately. Your chat opens when they accept.</li>
             </ol>
-            <Link className={styles.primary} href={member ? "/chat" : "/login"}>{member ? "Open Loveline" : "Log in"} <ArrowRight size={18} /></Link>
           </div>
         </section>
 
