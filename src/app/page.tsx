@@ -8,11 +8,17 @@ import { getAccessState } from "@/lib/access";
 import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
 
+const title = "Loveline | Private Messaging App for Couples";
+const description = "Text your partner, share photos and memories, and leave Open When letters in your own space for two. Invite your partner to Loveline for free.";
+const homepage = "https://www.loveline.space/";
+
 export const metadata: Metadata = {
-  title: { absolute: "Loveline | A little space for two" },
-  description: "Private chats, shared memories, and Open When letters for couples.",
+  title: { absolute: title },
+  description,
+  openGraph: { type: "website", siteName: "Loveline", title, description, url: homepage },
+  twitter: { card: "summary", title, description },
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://www.loveline.space" },
+  alternates: { canonical: homepage },
 };
 
 const features = [
