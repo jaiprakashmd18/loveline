@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import ContactsUI
+import WidgetKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -27,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 final class LovelineViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(LovelineContactsPlugin())
+        bridge?.registerPluginInstance(LovelineWidgetPlugin())
     }
 }
 
@@ -71,5 +73,45 @@ final class LovelineContactsPlugin: CAPPlugin, CAPBridgedPlugin, CNContactPicker
         let call = pendingCall
         pendingCall = nil
         call?.resolve(["contacts": contacts])
+    }
+}
+
+@objc(LovelineWidgetPlugin)
+final class LovelineWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "LovelineWidgetPlugin"
+    let jsName = "LovelineWidget"
+    let pluginMethods = [
+        CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func configure(_ call: CAPPluginCall) {
+        guard let token = call.getString("token"),
+              token.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil,
+              let file = tokenFile else {
+            call.reject("Widget App Group is unavailable.")
+            return
+        }
+        do {
+            try Data(token.utf8).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            WidgetCenter.shared.reloadTimelines(ofKind: "LovelinePartner")
+            call.resolve()
+        } catch {
+            call.reject("Could not save the widget connection.")
+        }
+    }
+
+    @objc func clear(_ call: CAPPluginCall) {
+        if let file = tokenFile, FileManager.default.fileExists(atPath: file.path) {
+            do { try FileManager.default.removeItem(at: file) }
+            catch { call.reject("Could not clear the widget connection."); return }
+        }
+        WidgetCenter.shared.reloadTimelines(ofKind: "LovelinePartner")
+        call.resolve()
+    }
+
+    private var tokenFile: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.jaiprakash.ghostline.widget")?
+            .appendingPathComponent("widget-token")
     }
 }

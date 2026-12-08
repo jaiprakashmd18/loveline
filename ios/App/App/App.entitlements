@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>com.apple.security.application-groups</key>
+	<array><string>group.com.jaiprakash.ghostline.widget</string></array>
 	<!-- Push notifications. Xcode switches this to "production" when you archive for the App Store. -->
 	<key>aps-environment</key>
 	<string>development</string>

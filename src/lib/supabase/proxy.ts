@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PARTNER_INVITE_COOKIE } from "@/lib/partner-invite";
 import { getPublicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/join", "/login", "/signup", "/forgot-password", "/privacy", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/webhooks"];
+const PUBLIC_PATHS = ["/join", "/login", "/signup", "/forgot-password", "/privacy", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/widget", "/api/webhooks"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
