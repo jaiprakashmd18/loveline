@@ -86,12 +86,27 @@ export function NativeBridge() {
     };
 
     void (async () => {
-      const [{ App }, { Browser }, { SystemBars, SystemBarsStyle }] = await Promise.all([
+      const [{ App }, { Browser }, { SystemBars, SystemBarsStyle, Capacitor, registerPlugin }] = await Promise.all([
         import("@capacitor/app"),
         import("@capacitor/browser"),
         import("@capacitor/core"),
       ]);
       if (cancelled) return;
+
+      if (Capacitor.isPluginAvailable("LovelineWidget")) {
+        const widget = registerPlugin<{ clear(): Promise<void> }>("LovelineWidget");
+        const { data: { subscription } } = getSupabaseBrowserClient().auth.onAuthStateChange((event, session) => {
+          if (!session && (event === "SIGNED_OUT" || event === "INITIAL_SESSION")) {
+            void widget.clear().catch(() => undefined);
+          }
+        });
+        keep(() => subscription.unsubscribe());
+        const launch = await App.getLaunchUrl().catch(() => undefined);
+        if (!cancelled && launch?.url.includes("?source=widget")) {
+          const path = pathForAppUrl(launch.url, window.location.origin);
+          if (path?.startsWith("/chat/") || path === "/chat?source=widget") go(path);
+        }
+      }
 
       // --- Status bar follows the theme ---------------------------------------
       const syncBars = () => {
