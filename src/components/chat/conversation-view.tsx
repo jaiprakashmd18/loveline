@@ -3,7 +3,9 @@
 import { isOfficialAccount } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import {
+  ChevronDown,
   ChevronLeft,
+  Phone,
   ChevronRight,
   BookHeart,
   CalendarClock,
@@ -32,7 +34,7 @@ import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { enqueue } from "../../../public/offline-outbox.js";
 import { TextOutbox } from "./text-outbox";
-import { CallBack, CallButtons, CallMenuItems } from "./call-provider";
+import { CallBack, CallMenuItems } from "./call-provider";
 import { Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
 import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
@@ -562,7 +564,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             <Link
               href="/chat"
               aria-label="Back to conversations"
-              className="flex h-10 shrink-0 items-center gap-0.5 rounded-xl bg-accent px-1.5 text-primary split:hidden"
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 rounded-full border bg-card px-1.5 text-primary split:hidden"
             >
               <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
               {otherUnread > 0 && (
@@ -623,7 +625,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 <Skeleton className="h-4 w-24 rounded-full" />
               </div>
             )}
-            {!isGroup && !officialUpdates && !otherInactive && summary?.other_user_id && <div className="hidden sm:block"><CallButtons chat={conversationId} peer={summary.other_user_id} /></div>}
             {!isGroup && !officialUpdates && summary && (
               <Button asChild size="icon-sm" variant="ghost" className="shrink-0 text-primary">
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
@@ -631,7 +632,19 @@ export function ConversationView({ conversationId }: { conversationId: string })
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-10 items-center gap-0.5 rounded-xl border bg-card px-1">
+                <div className="flex h-11 items-center rounded-full border bg-card px-0.5">
+                {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon-sm" aria-label="Call options" className="h-10 w-11 rounded-full text-primary">
+                        <Phone className="size-4" /><ChevronDown className="-ml-1 !size-3" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <CallMenuItems chat={conversationId} peer={summary.other_user_id} />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
                 {!officialUpdates && <div className="hidden sm:block"><DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -658,7 +671,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 </DropdownMenu></div>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" aria-label="More" className="relative size-8 rounded-full text-primary hover:bg-foreground/10">
+                    <Button variant="ghost" size="icon-sm" aria-label="More" className="relative size-10 rounded-full text-primary hover:bg-foreground/10">
                       <MoreHorizontal className="!size-5" />
                       {daily?.needsMe && !otherInactive && (
                         <span className="absolute right-1 top-1 size-2 rounded-full bg-primary" aria-hidden />
@@ -671,7 +684,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     </DropdownMenuItem>
                     {!officialUpdates && <>
                     <div className="sm:hidden">
-                      {!isGroup && !otherInactive && summary.other_user_id && <CallMenuItems chat={conversationId} peer={summary.other_user_id} />}
                       {!otherInactive && TAPS.map(tap => (
                         <DropdownMenuItem key={tap.kind} onSelect={() => void nudge(tap.kind)}>
                           <span aria-hidden>{tap.emoji}</span>{tap.label}

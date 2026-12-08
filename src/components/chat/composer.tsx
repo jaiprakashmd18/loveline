@@ -355,7 +355,7 @@ export function Composer({
           )}
         </div>
         <form
-          className="flex items-end gap-2"
+          className="flex items-end gap-1.5 sm:gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -392,7 +392,7 @@ export function Composer({
               aria-label="Add: photos, camera, stickers"
               aria-expanded={appsOpen || stickersOpen}
               className={cn(
-                "glass grid size-[38px] shrink-0 place-items-center rounded-full text-muted-foreground transition-transform active:scale-90 disabled:opacity-50",
+                "glass grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-transform active:scale-90 disabled:opacity-50",
                 (appsOpen || stickersOpen) && "rotate-45 text-foreground",
               )}
             >
@@ -432,7 +432,7 @@ export function Composer({
               aria-describedby="composer-hint"
               className={cn(
                 "block max-h-[min(200px,22cqh)] min-h-[44px] w-full resize-none bg-transparent py-[8px] pl-4 text-[17px] leading-[22px] placeholder:text-muted-foreground focus-visible:outline-none pointer-fine:text-[15px]",
-                "pr-11",
+                onSendSticker && !editing ? "pr-10" : "pr-4",
               )}
             />
             <span id="composer-hint" className="sr-only">
@@ -446,30 +446,32 @@ export function Composer({
                 {body.length}/{MAX_MESSAGE_LENGTH}
               </span>
             )}
-            <div className="absolute bottom-1.5 right-1.5">
-              {showMic ? (
-                <button
-                  type="button"
-                  aria-label="Record voice message"
-                  title="Voice message"
-                  disabled={disabled}
-                  onClick={() => void startRecording()}
-                  className="grid size-8 place-items-center rounded-xl text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-                >
-                  <Mic className="size-5" />
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={!canSubmit}
-                  aria-label={editing ? "Save edit" : "Send message"}
-                  className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground transition-transform active:scale-90 disabled:opacity-40"
-                >
-                  {editing ? <Check className="size-[18px]" strokeWidth={3} /> : <ArrowUp className="size-[18px]" strokeWidth={3} />}
-                </button>
-              )}
-            </div>
+            {onSendSticker && !editing && <button
+              type="button"
+              disabled={disabled}
+              aria-label="Stickers and GIFs"
+              aria-expanded={stickersOpen}
+              onClick={() => { setAppsOpen(false); setStickersOpen(open => !open); }}
+              className="absolute bottom-0 right-0 grid size-11 place-items-center rounded-full text-muted-foreground hover:text-primary disabled:opacity-50"
+            ><Smile className="size-5" /></button>}
           </div>
+          {showMic && <button type="button" disabled={disabled} aria-label="Open camera"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-primary hover:bg-accent disabled:opacity-50"
+            onClick={() => cameraRef.current?.click()}>
+            <Camera className="size-5" />
+          </button>}
+          {showMic ? (
+            <button type="button" disabled={disabled} aria-label="Record voice message"
+              onClick={() => void startRecording()}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-50">
+              <Mic className="size-5" />
+            </button>
+          ) : (
+            <button type="submit" disabled={!canSubmit} aria-label={editing ? "Save edit" : "Send message"}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-40">
+              {editing ? <Check className="size-5" /> : <ArrowUp className="size-5" />}
+            </button>
+          )}
         </form>
       </div>
     </div>
