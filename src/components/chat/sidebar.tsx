@@ -70,7 +70,7 @@ export function Sidebar() {
         </div>
         <div className="mb-3 mt-5 flex items-center justify-between gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
-          <Button onClick={() => setNewOpen(true)} className="shrink-0 gap-2 rounded-xl" aria-label="New conversation">
+          <Button onClick={() => setNewOpen(true)} className="shrink-0 gap-2 rounded-full" aria-label="New conversation">
             <SquarePen className="size-4" aria-hidden />
             New chat
           </Button>
@@ -88,7 +88,7 @@ export function Sidebar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            className="h-11 rounded-xl bg-background pl-9 pr-9 text-[17px] pointer-fine:text-[15px]"
+            className="h-11 rounded-full bg-background pl-9 pr-9 text-[17px] pointer-fine:text-[15px]"
             maxLength={100}
           />
           {query && (

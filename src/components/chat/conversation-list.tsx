@@ -250,7 +250,7 @@ function ConversationRow({
   }
 
   return (
-    <li className="group/row relative overflow-hidden rounded-2xl">
+    <li className="group/row relative overflow-hidden rounded-[1.75rem]">
       {/* Delete action revealed behind the row. */}
       <div
         className={cn("absolute inset-y-0 right-0 flex items-stretch pr-2", offset === 0 && "invisible")}
@@ -284,7 +284,7 @@ function ConversationRow({
         onTouchCancel={resetSwipe}
         style={{ transform: `translateX(${offset}px)`, transition: drag === null ? "transform 0.2s ease" : "none" }}
         className={cn(
-          "relative z-10 flex touch-pan-y items-center gap-2 rounded-2xl border border-border bg-card py-3 pl-2 pr-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-12 pointer-fine:hover:bg-accent",
+          "relative z-10 flex touch-pan-y items-center gap-2 rounded-[1.75rem] border border-border bg-card py-3 pl-2 pr-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-12 pointer-fine:hover:bg-accent",
           active && "border-primary/40 bg-accent pointer-fine:hover:bg-accent",
         )}
       >

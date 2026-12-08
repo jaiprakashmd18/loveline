@@ -336,7 +336,7 @@ export function MessageBubble({
               bare
                 ? "px-0.5 py-0.5"
                 : cn(
-                    "rounded-[19px]",
+                    "rounded-2xl",
                     hasMedia && !message.reply_to ? "p-1" : "px-3 py-[7px]",
                     mine ? "bg-bubble-mine text-bubble-mine-foreground" : "bg-bubble-theirs text-bubble-theirs-foreground",
                   ),

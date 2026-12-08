@@ -67,14 +67,14 @@
   justify-items: center;
   padding: clamp(1rem, 6vw, 3rem);
   border: 1px solid #495f40;
-  border-radius: 2rem;
+  border-radius: 2.5rem;
   background: radial-gradient(ellipse at 75% 20%, #4a7036, #212b20 70%);
 }
 
 .phone {
   width: min(100%, 17rem);
   padding: .85rem;
-  border-radius: 1.55rem;
+  border-radius: 2rem;
   border: 1px solid #6e8c61;
   background: #161b17;
   box-shadow: 0 1rem 2rem #0e141080;
@@ -84,7 +84,7 @@
 .phoneHeader span { padding: .55rem; border-radius: 50%; background: #364b2f; color: var(--home-accent); }
 .messages { display: grid; justify-items: start; gap: .65rem; padding-block: 1rem; font-size: .85rem; }
 .time { justify-self: center; color: var(--muted); font-size: .7rem; }
-.messages p { padding: .55rem .7rem; border-radius: .8rem; background: #303b2f; }
+.messages p { padding: .55rem .7rem; border-radius: 1.1rem; background: #303b2f; }
 .messages p:nth-of-type(2) { justify-self: end; background: #548140; }
 .compose { justify-content: space-between; border-radius: 999px; padding: .5rem .75rem; background: #273126; color: var(--muted); font-size: .85rem; }
 .preview figcaption { margin-top: .8rem; color: var(--muted); font-size: .75rem; }
@@ -95,7 +95,7 @@
 .feature, .join {
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid #42543d;
-  border-radius: 1.3rem;
+  border-radius: 1.75rem;
   background: #1e251d;
 }
 .feature svg { color: var(--home-accent); margin-bottom: .8rem; }
@@ -177,7 +177,7 @@
 .feature svg {
   box-sizing: content-box;
   padding: .52rem;
-  border-radius: .85rem;
+  border-radius: 1.375rem;
   background: #cdf5b516;
 }
 

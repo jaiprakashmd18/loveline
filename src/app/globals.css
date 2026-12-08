@@ -11,7 +11,7 @@
  * remain independent of the default bubble colors.
  */
 :root {
-  --radius: 1rem;
+  --radius: 1.125rem;
   --background: #f8fbf5;
   --foreground: #16291e;
   --grouped: #edf3e9;
@@ -87,6 +87,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: 2rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
