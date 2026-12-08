@@ -32,7 +32,7 @@ import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { enqueue } from "../../../public/offline-outbox.js";
 import { TextOutbox } from "./text-outbox";
-import { CallBack, CallButtons } from "./call-provider";
+import { CallBack, CallButtons, CallMenuItems } from "./call-provider";
 import { Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
 import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
@@ -623,7 +623,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 <Skeleton className="h-4 w-24 rounded-full" />
               </div>
             )}
-            {!isGroup && !officialUpdates && !otherInactive && summary?.other_user_id && <CallButtons chat={conversationId} peer={summary.other_user_id} />}
+            {!isGroup && !officialUpdates && !otherInactive && summary?.other_user_id && <div className="hidden sm:block"><CallButtons chat={conversationId} peer={summary.other_user_id} /></div>}
             {!isGroup && !officialUpdates && summary && (
               <Button asChild size="icon-sm" variant="ghost" className="shrink-0 text-primary">
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
@@ -632,7 +632,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             <div className="shrink-0">
               {summary && (
                 <div className="flex h-10 items-center gap-0.5 rounded-xl border bg-card px-1">
-                {!officialUpdates && <DropdownMenu>
+                {!officialUpdates && <div className="hidden sm:block"><DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
@@ -655,7 +655,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
-                </DropdownMenu>}
+                </DropdownMenu></div>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon-sm" aria-label="More" className="relative size-8 rounded-full text-primary hover:bg-foreground/10">
@@ -670,6 +670,14 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       <Search /> Search in chat
                     </DropdownMenuItem>
                     {!officialUpdates && <>
+                    <div className="sm:hidden">
+                      {!isGroup && !otherInactive && summary.other_user_id && <CallMenuItems chat={conversationId} peer={summary.other_user_id} />}
+                      {!otherInactive && TAPS.map(tap => (
+                        <DropdownMenuItem key={tap.kind} onSelect={() => void nudge(tap.kind)}>
+                          <span aria-hidden>{tap.emoji}</span>{tap.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </div>
                     {!isGroup && !otherInactive && !isOfficialAccount(access.email) && <DropdownMenuItem asChild><Link href={`/chat/${conversationId}/space#call-planner`}>Find a time to call</Link></DropdownMenuItem>}
                     <DropdownMenuItem onSelect={() => setPanel("mood")}>
                       <Smile /> My mood

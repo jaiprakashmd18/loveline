@@ -23,10 +23,13 @@ import { APP_NAME } from "@/lib/env";
 
 export function Sidebar() {
   const { access } = useApp();
-  const { connection } = useChat();
+  const { connection, conversations, loading } = useChat();
   const params = useParams<{ conversationId?: string }>();
   const [query, setQuery] = useState("");
   const [newOpen, setNewOpen] = useState(false);
+  const [emailInvite, setEmailInvite] = useState(false);
+  const needsPartner = !loading && !conversations.some(chat => chat.kind === "direct" && !isOfficialAccount(chat.other_email));
+  const openEmailInvite = () => { setEmailInvite(true); setNewOpen(true); };
   const [requestsOpen, setRequestsOpen] = useState(false);
   const pendingRequests = usePendingRequests();
 
@@ -75,7 +78,13 @@ export function Sidebar() {
             New chat
           </Button>
         </div>
-        {!isOfficialAccount(access.email) && <PartnerInvite />}
+        {!isOfficialAccount(access.email) && (needsPartner ? (
+          <section className="mb-3 grid gap-2 rounded-3xl border bg-card p-4">
+            <h2 className="font-semibold">Start a chat with your partner</h2>
+            <p className="text-sm text-muted-foreground">Share a private invitation to open your chat together.</p>
+            <PartnerInvite prominent onEmailInvite={openEmailInvite} />
+          </section>
+        ) : <PartnerInvite prominent={false} onEmailInvite={openEmailInvite} />)}
         <Button variant="ghost" size="sm" onClick={() => setRequestsOpen(true)} className="mb-1 px-2">
           <Inbox /> Message requests
         </Button>
@@ -126,7 +135,7 @@ export function Sidebar() {
         </DialogContent>
       </Dialog>
       <MessageRequests open={requestsOpen} onOpenChange={setRequestsOpen} />
-      <NewConversationDialog open={newOpen} onOpenChange={setNewOpen} />
+      <NewConversationDialog key={emailInvite ? "invite" : "chat"} initialMode={emailInvite ? "invite" : "chat"} open={newOpen} onOpenChange={open => { setNewOpen(open); if (!open) setEmailInvite(false); }} />
     </>
   );
 }
