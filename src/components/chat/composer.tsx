@@ -241,7 +241,7 @@ export function Composer({
             </div>
           )}
           {appsOpen && !editing && (
-            <div className="glass-panel mb-2 grid grid-cols-3 gap-2 rounded-[24px] p-3" role="menu" aria-label="Add to message">
+            <div className="glass-panel mb-2 grid grid-cols-3 gap-2 rounded-3xl p-3" role="menu" aria-label="Add to message">
               {attachmentsEnabled && (
                 <AppTile
                   label="Camera"
@@ -399,7 +399,7 @@ export function Composer({
               <Plus className="size-5" strokeWidth={2.5} />
             </button>
           )}
-          <div className={cn("relative min-w-0 flex-1 rounded-2xl border bg-muted focus-within:border-primary/60", tooLong && "ring-2 ring-destructive")}>
+          <div className={cn("relative min-w-0 flex-1 rounded-[1.75rem] border bg-muted focus-within:border-primary/60", tooLong && "ring-2 ring-destructive")}>
             <label htmlFor="composer" className="sr-only">
               {editing ? "Edit message" : "Message"}
             </label>
