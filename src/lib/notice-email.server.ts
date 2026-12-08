@@ -14,7 +14,7 @@ export async function deliverNoticeEmails() {
     const response = await fetch("https://api.resend.com/emails/batch", {
       method: "POST", signal: AbortSignal.timeout(8000),
       headers: { Authorization: "Bearer "+key, "Content-Type":"application/json", "Idempotency-Key":"loveline-notice/"+data.batch },
-      body: JSON.stringify(data.addresses.map(address=>({from,to:[address],reply_to: process.env.SUPPORT_REPLY_TO_EMAIL || "jaiprakashmdofficial@gmail.com", subject: data.title, text: data.body + "\n\nLoveline support"}))),
+      body: JSON.stringify(data.addresses.map(address=>({from,to:[address],reply_to: process.env.SUPPORT_REPLY_TO_EMAIL || "contact@loveline.space", subject: data.title, text: data.body + "\n\nLoveline support"}))),
     });
     if (!response.ok) throw new Error("Announcement email provider returned "+response.status);
     const done = await db.rpc("finish_notice_email_batch",{p_batch:data.batch});

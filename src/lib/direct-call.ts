@@ -24,7 +24,7 @@ export class DirectCall {
     this.current = call;
     this.render();
     this.timer = setTimeout(() => {
-      this.notify("The call timed out.");
+      this.notify(call.phase === "connecting" ? "The call couldn’t connect. Try again or switch networks." : "The call wasn’t answered in time.");
       this.end();
     }, 60000);
   }
@@ -78,7 +78,20 @@ export class DirectCall {
     if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") {
       throw new Error("Calling requires a browser with microphone access over HTTPS.");
     }
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: call.mode === "video" });
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: call.mode === "video" });
+    } catch (error) {
+      if (error instanceof DOMException) {
+        if (error.name === "NotAllowedError") {
+          throw new Error(call.mode === "video" ? "Allow camera and microphone access to make a video call." : "Allow microphone access to make a voice call.");
+        }
+        if (error.name === "NotFoundError" || error.name === "NotReadableError") {
+          throw new Error("Check that your microphone or camera is available and close any other app using it.");
+        }
+      }
+      throw error;
+    }
     if (this.current !== call) { stream.getTracks().forEach(track => track.stop()); return; }
     call.local = stream;
     this.render();
@@ -136,18 +149,14 @@ export class DirectCall {
         const finish = () => {
           clearTimeout(timeout);
           pc.removeEventListener("icegatheringstatechange", changed);
-          pc.removeEventListener("icecandidate", changed);
           this.finishGathering = undefined;
           resolve();
         };
-        let minimumWaitElapsed = false;
         const changed = () => {
-          if (pc.iceGatheringState === "complete" ||
-              (minimumWaitElapsed && /^a=candidate:/m.test(pc.localDescription?.sdp ?? ""))) finish();
+          if (pc.iceGatheringState === "complete") finish();
         };
-        const timeout = setTimeout(() => { minimumWaitElapsed = true; changed(); }, 8000);
+        const timeout = setTimeout(finish, 12000);
         this.finishGathering = finish;
-        pc.addEventListener("icecandidate", changed);
         pc.addEventListener("icegatheringstatechange", changed);
         changed();
       });

@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           <ul>
             <li>You can delete any message you sent at any time; it is removed for everyone.</li>
             <li>
-              To delete your whole account, ask the administrator. Account deletion permanently removes your profile,
+              To delete your whole account, email <a href="mailto:contact@loveline.space">contact@loveline.space</a>. Account deletion permanently removes your profile,
               the messages and files you sent, and your sign-in record.
             </li>
             <li>Database backups kept by the hosting provider expire according to their backup schedule.</li>

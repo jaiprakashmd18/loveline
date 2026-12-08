@@ -15,7 +15,7 @@ export async function deliverSignupAlerts(userId?: string) {
       method: "POST",
       signal: AbortSignal.timeout(8000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `loveline-signup/${data.user_id}` },
-      body: JSON.stringify({ from, to: ["jaiprakashmdofficial@gmail.com"], subject: "New Loveline account", text: `A new Loveline account was created with the email address ${data.email}.` }),
+      body: JSON.stringify({ from, to: [process.env.SIGNUP_ALERT_TO_EMAIL || "jaiprakash@loveline.space"], subject: "New Loveline account", text: `A new Loveline account was created with the email address ${data.email}.` }),
     });
     if (!response.ok) throw new Error(`Signup email provider returned ${response.status}`);
     const finished = await db.rpc("finish_signup_alert", { p_user: data.user_id });
