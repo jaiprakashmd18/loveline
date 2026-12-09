@@ -149,7 +149,7 @@ export function LoginForm({ errorKey }: { errorKey?: string }) {
             className="h-11"
           />
         </div>
-        <Button type="submit" size="lg" className="mt-1 h-11" disabled={busy !== null}>
+        <Button type="submit" size="lg" className="mt-1 h-12 w-full" disabled={busy !== null}>
           {busy === "password" && <Spinner />} Sign in
         </Button>
       </form>

@@ -78,3 +78,20 @@ test("partner invite continues to sign-up without exposing the token on login", 
   const cookie = (await page.context().cookies()).find(cookie => cookie.name === "loveline-partner-invite");
   expect(cookie?.httpOnly).toBe(true);
 });
+
+test("device QR branding can be removed without regenerating the pairing", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.route("**/api/device-link", route => {
+    const action = route.request().postDataJSON().action;
+    return route.fulfill({ json: action === "start" ? { id: "92757d1a-9cf7-4aae-87c3-e3b014735aba", code: "123456" } : { pending: true } });
+  });
+  await page.goto("/login/link-device");
+  await page.getByRole("button", { name: "Show QR code" }).click();
+  const qr = page.getByRole("img", { name: "Scan this device-link QR code" });
+  await expect(qr.locator("image")).toHaveAttribute("href", "/icon.svg");
+  await expect(page.getByText("123456", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Use plain QR code" }).click();
+  await expect(qr.locator("image")).toHaveCount(0);
+  await expect(page.getByText("123456", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

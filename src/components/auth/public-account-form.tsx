@@ -70,7 +70,7 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
         <p className="text-sm text-muted-foreground">Use at least {MIN_PASSWORD_LENGTH} characters.</p>
       </>}
       {error && <p role="alert" className="text-destructive">{error}</p>}
-      <Button disabled={busy} type="submit">{signup ? "Create account" : "Send reset link"}</Button>
+      <Button className="h-12 w-full" disabled={busy} type="submit">{signup ? "Create account" : "Send reset link"}</Button>
     </form>
   );
 }

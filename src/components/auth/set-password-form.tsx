@@ -68,7 +68,7 @@ export function SetPasswordForm({ email }: { email: string }) {
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="h-11" disabled={busy}>
+      <Button type="submit" size="lg" className="h-12 w-full" disabled={busy}>
         {busy && <Spinner />} Save password
       </Button>
     </form>
