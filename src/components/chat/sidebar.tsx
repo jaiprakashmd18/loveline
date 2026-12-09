@@ -11,7 +11,7 @@ import { PartnerInvite } from "./partner-invite";
 import { isOfficialAccount } from "@/lib/official-account";
 import { WelcomeSupport } from "@/components/welcome-support";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Avatar } from '@/components/ui/avatar';
+import { Avatar } from "@/components/ui/avatar";
 import { ConversationList, conversationName } from "@/components/chat/conversation-list";
 import { MessageRequests } from "@/components/chat/message-requests";
 import { NewConversationDialog } from "@/components/chat/new-conversation-dialog";
@@ -36,7 +36,7 @@ export function Sidebar() {
   const [pin, setPin] = useState<{ key: string; id: string }>();
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      try { setPin({ key: pinKey, id: localStorage.getItem(pinKey) ?? "" }); } catch {}
+      try { setPin({ key: pinKey, id: localStorage.getItem(pinKey) ?? "" }); } catch { /* Storage can be unavailable in private contexts. */ }
     });
     return () => cancelAnimationFrame(frame);
   }, [pinKey]);
@@ -52,7 +52,7 @@ export function Sidebar() {
       const saved = Number(localStorage.getItem(key));
       if (saved > 0) until = saved;
       else localStorage.setItem(key, String(until));
-    } catch {}
+    } catch { /* Storage can be unavailable in private contexts. */ }
     const frame = requestAnimationFrame(() => setShowUpdates(Date.now() < until));
     const timer = window.setTimeout(() => setShowUpdates(false), Math.max(0, until - Date.now()));
     return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
@@ -163,7 +163,7 @@ export function Sidebar() {
             <select className="min-w-0 flex-1 rounded-xl border bg-background p-2 text-foreground" value={partner?.id ?? ""} onChange={event => {
               const id = event.target.value;
               setPin({ key: pinKey, id });
-              try { localStorage.setItem(pinKey, id); } catch {}
+              try { localStorage.setItem(pinKey, id); } catch { /* Storage can be unavailable in private contexts. */ }
             }}>
               <option value="">Choose a chat</option>
               {candidates.map(chat => <option key={chat.id} value={chat.id}>{conversationName(chat)}</option>)}
