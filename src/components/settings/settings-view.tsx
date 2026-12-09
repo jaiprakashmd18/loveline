@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { AppLockCard } from "@/components/app-lock/app-lock-card";
 import { NotificationPrivacy } from "@/components/settings/notification-privacy";
+import { SupportContacts } from "@/components/welcome-support";
 import { PlusCard } from "@/components/plus/plus-card";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PhotoEditor } from "@/components/photo-editor";
@@ -169,6 +170,13 @@ export function SettingsView() {
           </Card>
 
           <AppSettingsCard />
+
+          <Card className="glass-panel">
+            <CardHeader>
+              <CardTitle>Help &amp; bug reports</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm"><SupportContacts /></CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
