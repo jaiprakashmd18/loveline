@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useSignedUrl } from "@/hooks/use-signed-url";
 import { ATTACHMENTS_BUCKET } from "@/lib/constants";
@@ -72,8 +73,22 @@ export function WidgetSharing({ chat, photos, partnerName }: { chat: string; pho
     <section className="grid gap-3 rounded-3xl border bg-card p-5">
       <h2 className="text-xl font-semibold">From {partnerName}</h2>
       {incoming?.note && <p className="rounded-2xl bg-primary/10 p-4 whitespace-pre-wrap break-words">{incoming.note}</p>}
-      {/* eslint-disable-next-line @next/next/no-img-element -- private signed photo */}
-      {url && <img src={url} alt="Memory shared by your partner" className="max-h-72 w-full rounded-2xl object-cover" />}
+      {url && (
+        <Dialog>
+          <DialogTrigger asChild>
+            <button type="button" className="relative w-full overflow-hidden rounded-2xl" aria-label="View shared memory photo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- private signed photo */}
+              <img src={url} alt="Memory shared by your partner" className="max-h-72 w-full object-cover" />
+              <span className="absolute bottom-2 right-2 rounded-full bg-black/75 px-3 py-2 text-sm text-white">View photo</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent aria-describedby={undefined} className="inset-0 top-0 left-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 place-items-center rounded-none bg-black p-0 sm:top-0 sm:max-h-dvh sm:p-0 [&>button]:top-[max(1rem,env(safe-area-inset-top))] [&>button]:size-11">
+            <DialogTitle className="sr-only">Shared memory from {partnerName}</DialogTitle>
+            {/* eslint-disable-next-line @next/next/no-img-element -- private signed photo */}
+            <img src={url} alt={`Memory shared by ${partnerName}`} className="h-full min-h-0 w-full object-contain" />
+          </DialogContent>
+        </Dialog>
+      )}
       {!incoming?.note && !url && <p className="text-sm text-muted-foreground">Shared notes and memories appear here.</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" aria-expanded={panel === "memory"} onClick={() => setPanel(panel === "memory" ? null : "memory")}>Add a memory</Button>
