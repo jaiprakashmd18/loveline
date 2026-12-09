@@ -560,13 +560,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          className="relative z-20 shrink-0 border-b glass-bar pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          className="relative z-20 shrink-0 border-b border-border/35 bg-background/35 backdrop-blur-xl backdrop-saturate-150 pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
           <div className="flex items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
-              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 rounded-full border bg-card px-1.5 text-primary split:hidden"
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 rounded-full glass px-1.5 text-primary split:hidden"
             >
               <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
               {otherUnread > 0 && (
@@ -634,7 +634,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-11 items-center rounded-full border bg-card px-0.5">
+                <div className="flex h-11 items-center rounded-full glass px-0.5">
                 {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
