@@ -86,10 +86,12 @@ function preview(c: ConversationSummary, myId: string) {
 
 export function ConversationList({
   activeId,
+  pinnedId,
   filter,
   onNew,
 }: {
   activeId?: string;
+  pinnedId?: string;
   filter: string;
   onNew: () => void;
 }) {
@@ -137,7 +139,7 @@ export function ConversationList({
     ? conversations.filter((c) =>
         `${conversationName(c)} ${c.other_display_name ?? ""} ${c.other_email ?? ""}`.toLowerCase().includes(needle),
       )
-    : conversations;
+    : conversations.filter(c => c.id !== pinnedId);
 
   if (conversations.length === 0) {
     return (
@@ -150,6 +152,8 @@ export function ConversationList({
       </div>
     );
   }
+
+  if (visible.length === 0 && pinnedId && !needle) return null;
 
   if (visible.length === 0) {
     return <p className="px-6 py-10 text-center text-sm text-muted-foreground">No matching conversations.</p>;
