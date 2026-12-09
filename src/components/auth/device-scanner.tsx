@@ -42,7 +42,7 @@ function Scanner() {
           ctx.drawImage(element,0,0,canvas.width,canvas.height);
           const image = ctx.getImageData(0,0,canvas.width,canvas.height);
           const match = scan(image.data,image.width,image.height)?.data.match(/^loveline-device:([a-f0-9-]{36})$/i);
-          if (match) { setId(match[1]); setScanning(false); }
+          if (match?.[1]) { setId(match[1]); setScanning(false); }
         },160);
       } catch {
         stop();
