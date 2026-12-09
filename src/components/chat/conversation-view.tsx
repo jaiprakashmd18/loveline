@@ -441,6 +441,14 @@ export function ConversationView({ conversationId }: { conversationId: string })
   );
 
   // Keep the latest message visible when the composer or visual viewport resizes.
+  const dateSections = useMemo(() => {
+    const sections: { start: number; end: number }[] = [];
+    messages.forEach((message, index) => {
+      if (index === 0 || needsTimeHeader(messages[index - 1], message)) sections.push({ start: index, end: index + 1 });
+      else sections[sections.length - 1]!.end = index + 1;
+    });
+    return sections;
+  }, [messages]);
   const showConversation = Boolean(summary || inboxLoading || (loading && !error));
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -579,7 +587,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           ref={headerRef}
           className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-transparent [&>*]:pointer-events-auto pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
-          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-2 sm:px-5">
+          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
@@ -601,9 +609,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
               >
                 <span className="relative shrink-0">
                   {isGroup ? (
-                    <GroupAvatar path={summary.avatar_path} name={title} className="size-[34px] ring-1 ring-border/50" />
+                    <GroupAvatar path={summary.avatar_path} name={title} className="size-8 ring-1 ring-border/50" />
                   ) : (
-                    <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-11 shadow-sm" />
+                    <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-8 ring-1 ring-border/50" />
                   )}
                   {!isGroup && moods.find((m) => m.user_id === summary.other_user_id) && (
                     <span
@@ -645,13 +653,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
               </div>
             )}
             {!isGroup && !officialUpdates && summary && (
-              <Button asChild size="icon" variant="ghost" className={cn(headerControl, "size-11 shrink-0")}>
+              <Button asChild size="icon" variant="ghost" className={cn(headerControl, "size-11 shrink-0 [@media(max-width:360px)]:hidden")}>
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
               </Button>
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-11 items-center gap-1.5 sm:gap-2">
+                <div className="flex h-11 items-center gap-1.5">
                 {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -702,6 +710,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       <Search /> Search in chat
                     </DropdownMenuItem>
                     {!officialUpdates && <>
+                    {!isGroup && <DropdownMenuItem asChild className="hidden [@media(max-width:360px)]:flex"><Link href={`/chat/${conversationId}/space`}><Heart /> Our Space</Link></DropdownMenuItem>}
                     <div className="sm:hidden">
                       {!otherInactive && TAPS.map(tap => (
                         <DropdownMenuItem key={tap.kind} onSelect={() => void nudge(tap.kind)}>
@@ -875,104 +884,105 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     </div>
                   </div>
                 )}
-                {messages.map((m, i) => {
-                  const prev = messages[i - 1];
-                  const next = messages[i + 1];
-                  const newDay = needsTimeHeader(prev, m);
-                  const divider = newDay && (
-                    <p className="mb-1 mt-5 text-center text-[11px] font-medium text-muted-foreground">
-                      <span className="inline-block rounded-full bg-background/45 px-2.5 py-1 text-foreground backdrop-blur-sm">{formatTimeHeader(m.created_at)}</span>
+                {dateSections.map(({ start, end }) => (
+                  <section key={messages[start]!.id} className="mb-2">
+                    <p className="pointer-events-none sticky top-[calc(var(--chat-header-height,4rem)+0.25rem)] z-10 mb-1 pt-2 text-center text-xs font-medium">
+                      <span className="inline-block rounded-full bg-background/75 px-2.5 py-1 text-foreground backdrop-blur-sm">{formatTimeHeader(messages[start]!.created_at)}</span>
                     </p>
-                  );
-                  if (m.system_event) {
-                    return (
-                      <Fragment key={m.id}>
-                        {divider}
-                        <SystemMessage event={m.system_event} actorId={m.sender_id} nameOf={nameOf} />
-                        {m.system_event.type === "missed_call" && m.system_event.recipient === access.user_id && !officialUpdates && !otherInactive &&
-                          <div className="text-center"><CallBack chat={conversationId} peer={m.system_event.caller} mode={m.system_event.mode} /></div>}
-                      </Fragment>
-                    );
-                  }
-                  const mine = m.sender_id === access.user_id;
-                  const grouped =
-                    !newDay &&
-                    !prev?.system_event &&
-                    prev?.sender_id === m.sender_id &&
-                    new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < GROUP_WINDOW_MS;
-                  // The tail goes on the last bubble of a run from the same person.
-                  const tail =
-                    !next ||
-                    Boolean(next.system_event) ||
-                    next.sender_id !== m.sender_id ||
-                    needsTimeHeader(m, next) ||
-                    new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >= GROUP_WINDOW_MS;
-                  const canEdit = editWindowMs > 0 && now - new Date(m.created_at).getTime() < editWindowMs;
-                  const receipt = mine
-                    ? receiptFor(m, summary?.other_last_read_at ?? null, summary?.other_last_delivered_at ?? null)
-                    : undefined;
-                  return (
-                    <Fragment key={m.id}>
-                      {divider}
-                      <MessageBubble
-                        message={m}
-                        mine={mine}
-                        myId={access.user_id}
-                        grouped={grouped}
-                        tail={tail}
-                        senderEmail={m.sender_id ? memberById.get(m.sender_id)?.email : undefined}
-                        senderName={isGroup ? nameOf(m.sender_id) : undefined}
-                        nameOf={nameOf}
-                        receipt={receipt}
-                        canEdit={canEdit}
-                        onEdit={() => {
-                          setReplyingTo(null);
-                          setEditing({ id: m.id, body: m.body });
-                        }}
-                        onDelete={() => setConfirmDelete(m.id)}
-                        onRetry={() => retry(m.client_id)}
-                        onDiscard={() => discard(m.client_id)}
-                        onSaveMemory={!isGroup && !m.deleted_at && !m.local_status && !m.attachments?.some((file) => file.view_once) ? () =>
-                          requirePlus("Saved memories", () => {
-                            void supabase.rpc("set_couple_memory", { p_chat: conversationId, p_message: m.id, p_action: "save" })
-                              .then(({ error }) => {
-                                if (error) reportError(error, "Could not save this memory.");
-                                else toast.success("Saved to Our Space");
+                    {messages.slice(start, end).map((m, offset) => {
+                      const i = start + offset;
+                      const prev = messages[i - 1];
+                      const next = messages[i + 1];
+                      const newDay = offset === 0;
+                      if (m.system_event) {
+                        return (
+                          <Fragment key={m.id}>
+                            <SystemMessage event={m.system_event} actorId={m.sender_id} nameOf={nameOf} />
+                            {m.system_event.type === "missed_call" && m.system_event.recipient === access.user_id && !officialUpdates && !otherInactive &&
+                              <div className="text-center"><CallBack chat={conversationId} peer={m.system_event.caller} mode={m.system_event.mode} /></div>}
+                          </Fragment>
+                        );
+                      }
+                      const mine = m.sender_id === access.user_id;
+                      const grouped =
+                        !newDay &&
+                        !prev?.system_event &&
+                        prev?.sender_id === m.sender_id &&
+                        new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < GROUP_WINDOW_MS;
+                      // The tail goes on the last bubble of a run from the same person.
+                      const tail =
+                        !next ||
+                        Boolean(next.system_event) ||
+                        next.sender_id !== m.sender_id ||
+                        needsTimeHeader(m, next) ||
+                        new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >= GROUP_WINDOW_MS;
+                      const canEdit = editWindowMs > 0 && now - new Date(m.created_at).getTime() < editWindowMs;
+                      const receipt = mine
+                        ? receiptFor(m, summary?.other_last_read_at ?? null, summary?.other_last_delivered_at ?? null)
+                        : undefined;
+                      return (
+                        <Fragment key={m.id}>
+                          <MessageBubble
+                            message={m}
+                            mine={mine}
+                            myId={access.user_id}
+                            grouped={grouped}
+                            tail={tail}
+                            senderEmail={m.sender_id ? memberById.get(m.sender_id)?.email : undefined}
+                            senderName={isGroup ? nameOf(m.sender_id) : undefined}
+                            nameOf={nameOf}
+                            receipt={receipt}
+                            canEdit={canEdit}
+                            onEdit={() => {
+                              setReplyingTo(null);
+                              setEditing({ id: m.id, body: m.body });
+                            }}
+                            onDelete={() => setConfirmDelete(m.id)}
+                            onRetry={() => retry(m.client_id)}
+                            onDiscard={() => discard(m.client_id)}
+                            onSaveMemory={!isGroup && !m.deleted_at && !m.local_status && !m.attachments?.some((file) => file.view_once) ? () =>
+                              requirePlus("Saved memories", () => {
+                                void supabase.rpc("set_couple_memory", { p_chat: conversationId, p_message: m.id, p_action: "save" })
+                                  .then(({ error }) => {
+                                    if (error) reportError(error, "Could not save this memory.");
+                                    else toast.success("Saved to Our Space");
+                                  });
+                              }) : undefined}
+                            pinned={shared.pin?.id === m.id}
+                            onPin={!m.deleted_at && !m.local_status && !m.attachments?.some((file) => file.view_once) ? () => {
+                              void supabase.rpc("pin_chat_message", {
+                                p_chat: conversationId, p_message: m.id, p_pin: shared.pin?.id !== m.id,
+                              }).then(({ error }) => {
+                                if (error) reportError(error, "Could not update the pinned message.");
+                                else void shared.refresh();
                               });
-                          }) : undefined}
-                        pinned={shared.pin?.id === m.id}
-                        onPin={!m.deleted_at && !m.local_status && !m.attachments?.some((file) => file.view_once) ? () => {
-                          void supabase.rpc("pin_chat_message", {
-                            p_chat: conversationId, p_message: m.id, p_pin: shared.pin?.id !== m.id,
-                          }).then(({ error }) => {
-                            if (error) reportError(error, "Could not update the pinned message.");
-                            else void shared.refresh();
-                          });
-                        } : undefined}
-                        onForward={canForward(m) ? () => setForwarding({ id: m.id, keys: new Map() }) : undefined}
-                        onReply={officialUpdates ? undefined : () => {
-                          setEditing(null);
-                          setReplyingTo(m);
-                        }}
-                        onReact={(emoji) => void react(m.id, emoji)}
-                        onOpenImage={(attachmentId) => {
-                          const idx = photos.findIndex((p) => p.attachment.id === attachmentId);
-                          if (idx >= 0) setLightboxIndex(idx);
-                        }}
-                        onJumpTo={setJumpTarget}
-                      />
-                      {m.id === lastMineId && receipt && receipt !== "sending" && receipt !== "failed" && (
-                        <p
-                          className="mt-1 flex items-center justify-end gap-1 px-4 text-[11px] font-medium text-muted-foreground sm:px-6"
-                          aria-live="polite"
-                        >
-                          <ReceiptIcon receipt={receipt} className="size-3.5" />
-                          {receipt === "read" ? (isGroup ? "Seen by everyone" : "Seen") : receipt === "delivered" ? "Delivered" : "Sent"}
-                        </p>
-                      )}
-                    </Fragment>
-                  );
-                })}
+                            } : undefined}
+                            onForward={canForward(m) ? () => setForwarding({ id: m.id, keys: new Map() }) : undefined}
+                            onReply={officialUpdates ? undefined : () => {
+                              setEditing(null);
+                              setReplyingTo(m);
+                            }}
+                            onReact={(emoji) => void react(m.id, emoji)}
+                            onOpenImage={(attachmentId) => {
+                              const idx = photos.findIndex((p) => p.attachment.id === attachmentId);
+                              if (idx >= 0) setLightboxIndex(idx);
+                            }}
+                            onJumpTo={setJumpTarget}
+                          />
+                          {m.id === lastMineId && receipt && receipt !== "sending" && receipt !== "failed" && (
+                            <p
+                              className="mt-1 flex items-center justify-end gap-1 px-4 text-[11px] font-medium text-muted-foreground sm:px-6"
+                              aria-live="polite"
+                            >
+                              <ReceiptIcon receipt={receipt} className="size-3.5" />
+                              {receipt === "read" ? (isGroup ? "Seen by everyone" : "Seen") : receipt === "delivered" ? "Delivered" : "Sent"}
+                            </p>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </section>
+                ))}
               </>
             )}
             {typingIds.length > 0 && (
