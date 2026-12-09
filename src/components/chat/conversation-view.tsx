@@ -110,7 +110,7 @@ import type {
   UiMessage,
 } from "@/types/app";
 
-const headerControl = "rounded-full border border-foreground/20 bg-transparent text-primary hover:bg-foreground/10 focus-visible:bg-foreground/10 [@media(prefers-reduced-transparency:reduce)]:bg-card";
+const headerControl = "rounded-full border border-foreground/20 bg-background/45 text-primary backdrop-blur-lg hover:bg-background/60 focus-visible:bg-background/60 [@media(prefers-reduced-transparency:reduce)]:bg-card";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -595,7 +595,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-transparent py-1 pl-1 pr-1.5 text-left [@media(prefers-reduced-transparency:reduce)]:bg-card"
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-background/45 py-1 pl-1 pr-1.5 text-left backdrop-blur-lg [@media(prefers-reduced-transparency:reduce)]:bg-card"
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
