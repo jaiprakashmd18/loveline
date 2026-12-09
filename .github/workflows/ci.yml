@@ -28,6 +28,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Check responsive public layouts and QR fallback
+        run: |
+          npm run start > "$RUNNER_TEMP/loveline-next.log" 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/login > /dev/null; then break; fi
+            sleep 1
+          done
+          npx playwright test tests/e2e/public.spec.ts --grep 'fits at|fit at|device QR branding'
 
   database:
     name: Database security tests (RLS, RPCs, allowlist)
