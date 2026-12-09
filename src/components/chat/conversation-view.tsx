@@ -4,7 +4,6 @@ import { isOfficialAccount } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import {
   ArrowDown,
-  ChevronDown,
   ChevronLeft,
   Phone,
   ChevronRight,
@@ -110,6 +109,8 @@ import type {
   SpecialDate,
   UiMessage,
 } from "@/types/app";
+
+const headerControl = "rounded-full border border-border/60 bg-background/30 text-primary shadow-sm backdrop-blur-md hover:bg-background/55 [@media(prefers-reduced-transparency:reduce)]:bg-card";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -560,13 +561,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          className="relative z-20 shrink-0 border-b border-border/35 bg-background/35 backdrop-blur-xl backdrop-saturate-150 pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          className="relative z-20 shrink-0 bg-linear-to-b from-background/45 to-transparent pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
           <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
-              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 rounded-full glass px-1.5 text-primary split:hidden"
+              className={cn(headerControl, "flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-1.5 split:hidden")}
             >
               <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
               {otherUnread > 0 && (
@@ -579,12 +580,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-background/25 py-1 pl-1 pr-1.5 text-left backdrop-blur-sm [@media(prefers-reduced-transparency:reduce)]:bg-card"
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
                   {isGroup ? (
-                    <GroupAvatar path={summary.avatar_path} name={title} className="size-11 shadow-sm" />
+                    <GroupAvatar path={summary.avatar_path} name={title} className="size-9 ring-1 ring-border/50 sm:size-10" />
                   ) : (
                     <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-11 shadow-sm" />
                   )}
@@ -603,7 +604,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
                     <h2 className="truncate text-[15px] font-semibold tracking-tight sm:text-base">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
-                    <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                    <ChevronRight className="size-3 shrink-0 text-muted-foreground" aria-hidden />
                   </div>
                   <p
                     className={cn(
@@ -628,18 +629,18 @@ export function ConversationView({ conversationId }: { conversationId: string })
               </div>
             )}
             {!isGroup && !officialUpdates && summary && (
-              <Button asChild size="icon-sm" variant="ghost" className="shrink-0 text-primary">
+              <Button asChild size="icon" variant="ghost" className={cn(headerControl, "size-11 shrink-0")}>
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
               </Button>
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-11 items-center rounded-full glass px-0.5">
+                <div className="flex h-11 items-center gap-1.5">
                 {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon-sm" aria-label="Call options" className="h-10 w-11 rounded-full text-primary">
-                        <Phone className="size-4" /><ChevronDown className="-ml-1 !size-3" />
+                      <Button variant="ghost" size="icon" aria-label="Call options" className={cn(headerControl, "size-11")}>
+                        <Phone className="size-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -652,7 +653,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      className="size-8 rounded-full text-rose-500 hover:bg-foreground/10 hover:text-rose-500"
+                      className={cn(headerControl, "size-11 text-rose-500 hover:text-rose-500")}
                       aria-label="Love taps: thinking of you, I miss you, hug, kiss"
                       title="Love taps"
                       disabled={otherInactive}
@@ -673,7 +674,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 </DropdownMenu></div>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-sm" aria-label="More" className="relative size-10 rounded-full text-primary hover:bg-foreground/10">
+                    <Button variant="ghost" size="icon" aria-label="More" className={cn(headerControl, "relative size-11")}>
                       <MoreHorizontal className="!size-5" />
                       {daily?.needsMe && !otherInactive && (
                         <span className="absolute right-1 top-1 size-2 rounded-full bg-primary" aria-hidden />
