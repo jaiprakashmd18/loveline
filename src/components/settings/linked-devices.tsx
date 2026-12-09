@@ -18,7 +18,10 @@ export function LinkedDevices() {
     setFailed(Boolean(error));
     if (!error) setDevices((data ?? []) as Device[]);
   }, [supabase]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
   async function remove(id: string) {
     setBusy(id);
     try {
