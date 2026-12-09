@@ -301,7 +301,7 @@ function ConversationRow({
         onTouchCancel={resetSwipe}
         style={{ transform: `translateX(${offset}px)`, transition: drag === null ? "transform 0.2s ease" : "none" }}
         className={cn(
-          "relative z-10 flex touch-pan-y items-center gap-2 rounded-[1.75rem] glass py-3 pl-2 pr-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-12 pointer-fine:hover:bg-accent",
+          "relative z-10 flex touch-pan-y items-center gap-2 rounded-[1.75rem] glass min-h-[4.5rem] py-2.5 pl-2 pr-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-12 pointer-fine:hover:bg-accent",
           active && "border-primary/40 bg-accent pointer-fine:hover:bg-accent",
         )}
       >
@@ -325,7 +325,7 @@ function ConversationRow({
             </span>
           )}
         </span>
-        <div className="min-w-0 flex-1 py-1.5 pl-1">
+        <div className="min-w-0 flex-1 py-0.5 pl-1">
           <div className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.01em]">{name}{c.kind === "direct" && <OfficialBadge email={c.other_email} />}</span>
             {pinned && <Pin className="size-3 shrink-0 self-center text-primary" aria-label="Pinned" />}

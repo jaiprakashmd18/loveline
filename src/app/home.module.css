@@ -47,7 +47,7 @@
   grid-template-columns: 1.15fr 1fr;
   align-items: center;
   gap: clamp(1.75rem, 6vw, 5rem);
-  padding-block: clamp(2.5rem, 8vw, 7rem);
+  padding-block: clamp(1.75rem, 7vw, 6rem);
 }
 
 .hero h1, .section h2 {
@@ -59,7 +59,7 @@
 
 .hero h1 { font-size: clamp(3rem, 7vw, 6.5rem); }
 .hero em { color: var(--home-accent); }
-.hero > div > p { max-width: 34ch; margin-block: 1.4rem; font-size: 1.1rem; color: var(--muted); }
+.hero > div > p { max-width: 34ch; margin-block: clamp(.9rem, 3vw, 1.4rem); font-size: clamp(1rem, 2vw, 1.1rem); color: var(--muted); }
 .actions { flex-wrap: wrap; }
 
 .preview {

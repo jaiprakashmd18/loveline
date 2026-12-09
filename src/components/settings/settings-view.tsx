@@ -94,13 +94,13 @@ export function SettingsView() {
       id="main"
       className="min-h-dvh bg-grouped"
     >
-      <div className="mx-auto w-full max-w-2xl px-4 pb-[max(4rem,calc(env(safe-area-inset-bottom)+2rem))] pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <div className="mx-auto w-full max-w-2xl px-3 sm:px-5 pb-[max(4rem,calc(env(safe-area-inset-bottom)+2rem))] pt-[max(0.5rem,env(safe-area-inset-top))]">
         <Link href="/chat" className="-ml-2 flex h-11 w-fit items-center text-[17px] text-primary">
           <ChevronLeft className="size-7" strokeWidth={2.25} aria-hidden /> Messages
         </Link>
         <h1 className="mt-1 text-[34px] font-bold tracking-[-0.02em]">Settings</h1>
 
-        <div className="mt-6 grid gap-5">
+        <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-5">
           <Card>
             <CardHeader>
               <CardTitle>Profile</CardTitle>
@@ -189,23 +189,23 @@ export function SettingsView() {
             </CardHeader>
             <CardContent className="grid gap-3 text-sm">
               <dl className="grid gap-3">
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted-foreground">Encryption in transit</dt>
                   <dd>HTTPS / TLS</dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted-foreground">Encryption at rest</dt>
                   <dd>Provided by hosting (Supabase)</dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted-foreground">End-to-end encryption</dt>
                   <dd className="font-medium">Not enabled</dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted-foreground">Administrator can read messages</dt>
                   <dd className="font-medium">{settings?.admin_can_read_messages ? "Yes — every access is audited" : "No"}</dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted-foreground">Message retention</dt>
                   <dd>
                     {settings?.message_retention_days
