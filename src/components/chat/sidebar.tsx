@@ -5,14 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { PartnerInvite } from "./partner-invite";
 import { isOfficialAccount } from "@/lib/official-account";
 import { WelcomeSupport } from "@/components/welcome-support";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Avatar } from "@/components/ui/avatar";
-import { ConversationList, conversationName } from "@/components/chat/conversation-list";
+import { ConversationList } from "@/components/chat/conversation-list";
 import { MessageRequests } from "@/components/chat/message-requests";
 import { NewConversationDialog } from "@/components/chat/new-conversation-dialog";
 import { SearchResults } from "@/components/chat/search-results";
@@ -41,7 +41,15 @@ export function Sidebar() {
     return () => cancelAnimationFrame(frame);
   }, [pinKey]);
   const candidates = conversations.filter(chat => chat.kind === "direct" && chat.other_is_active && !isOfficialAccount(chat.other_email));
-  const partner = candidates.find(chat => pin?.key === pinKey && pin.id === chat.id);
+  const pinnedId = pin?.key === pinKey ? pin.id : undefined;
+  const partner = candidates.find(chat => chat.id === pinnedId);
+  function changePin(id: string | null) {
+    setPin({ key: pinKey, id: id ?? "" });
+    try {
+      if (id) localStorage.setItem(pinKey, id);
+      else localStorage.removeItem(pinKey);
+    } catch { /* Pinning still works for this session. */ }
+  }
   const unread = conversations.reduce((total, chat) => total + chat.unread_count, 0);
   const dockItem = "relative grid min-h-12 place-items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
   const [showUpdates, setShowUpdates] = useState(false);
@@ -145,35 +153,12 @@ export function Sidebar() {
       <nav aria-label="Conversation list" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
         {!query.trim() && showUpdates && <section className="mx-3 mb-3 rounded-3xl border border-primary/30 bg-primary/10 p-3">
           <h2 className="text-sm font-semibold text-primary">New in Loveline</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Pin your partner, preview chat themes, and jump from a photo to its message.</p>
-        </section>}
-        {!query.trim() && candidates.length > 0 && <section id="partner-pin" className="mx-3 mb-3 grid gap-2 rounded-3xl border bg-card p-3">
-          {partner && <div className="flex items-center gap-2">
-            <Link href={`/chat/${partner.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-              <Avatar name={conversationName(partner)} seed={partner.other_user_id} path={partner.other_avatar_path} className="size-11" />
-              <span className="min-w-0">
-                <strong className="block truncate">{conversationName(partner)}</strong>
-                <span className="block truncate text-xs text-muted-foreground">{partner.last_message_body || "Open chat"}</span>
-              </span>
-            </Link>
-            <Button asChild variant="ghost" size="icon-sm"><Link href={`/chat/${partner.id}/space`} aria-label="Open Our Space"><Heart /></Link></Button>
-          </div>}
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            Pin partner
-            <select className="min-w-0 flex-1 rounded-xl border bg-background p-2 text-foreground" value={partner?.id ?? ""} onChange={event => {
-              const id = event.target.value;
-              setPin({ key: pinKey, id });
-              try { localStorage.setItem(pinKey, id); } catch { /* Storage can be unavailable in private contexts. */ }
-            }}>
-              <option value="">Choose a chat</option>
-              {candidates.map(chat => <option key={chat.id} value={chat.id}>{conversationName(chat)}</option>)}
-            </select>
-          </label>
+          <p className="mt-1 text-xs text-muted-foreground">Swipe left to pin a chat, preview chat themes, and jump from a photo to its message.</p>
         </section>}
         {query.trim().length >= 2 ? (
           <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
         ) : (
-          <ConversationList activeId={params?.conversationId} pinnedId={partner?.id} filter={query} onNew={() => setNewOpen(true)} />
+          <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} onNew={() => setNewOpen(true)} />
         )}
       </nav>
 
@@ -185,7 +170,7 @@ export function Sidebar() {
         {partner ? <Link href={`/chat/${partner.id}/space`} className={dockItem}><Heart className="size-5" /> Our Space</Link>
           : <button type="button" disabled={!candidates.length} onClick={() => {
             setQuery("");
-            requestAnimationFrame(() => document.querySelector<HTMLSelectElement>("#partner-pin select")?.focus());
+            toast.info("Swipe left on your partner’s chat and tap Pin to open Our Space here.");
           }} className={dockItem + " disabled:opacity-50"}><Heart className="size-5" /> Our Space</button>}
         <button type="button" onClick={() => setRequestsOpen(true)} className={dockItem}><Inbox className="size-5" /> Requests</button>
         <Link href="/settings" className={dockItem}><Settings className="size-5" /> Settings</Link>

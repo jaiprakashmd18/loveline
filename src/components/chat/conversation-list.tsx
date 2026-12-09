@@ -1,7 +1,7 @@
 "use client";
 
 import { OfficialBadge } from "@/components/official-badge";
-import { Film, ImageIcon, Mic, Paperclip, Trash2 } from "lucide-react";
+import { Film, ImageIcon, Mic, MoreHorizontal, Paperclip, Pin, PinOff, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -87,11 +87,13 @@ function preview(c: ConversationSummary, myId: string) {
 export function ConversationList({
   activeId,
   pinnedId,
+  onPinChange,
   filter,
   onNew,
 }: {
   activeId?: string;
   pinnedId?: string;
+  onPinChange: (id: string | null) => void;
   filter: string;
   onNew: () => void;
 }) {
@@ -106,6 +108,7 @@ export function ConversationList({
     setDeleting(true);
     try {
       await deleteChatForMe(supabase, c.id);
+      if (c.id === pinnedId) onPinChange(null);
       refreshSoon();
       toast.success("Chat deleted");
       if (c.id === activeId) router.push("/chat");
@@ -139,7 +142,7 @@ export function ConversationList({
     ? conversations.filter((c) =>
         `${conversationName(c)} ${c.other_display_name ?? ""} ${c.other_email ?? ""}`.toLowerCase().includes(needle),
       )
-    : conversations.filter(c => c.id !== pinnedId);
+    : [...conversations.filter(c => c.id === pinnedId), ...conversations.filter(c => c.id !== pinnedId)];
 
   if (conversations.length === 0) {
     return (
@@ -152,8 +155,6 @@ export function ConversationList({
       </div>
     );
   }
-
-  if (visible.length === 0 && pinnedId && !needle) return null;
 
   if (visible.length === 0) {
     return <p className="px-6 py-10 text-center text-sm text-muted-foreground">No matching conversations.</p>;
@@ -171,6 +172,8 @@ export function ConversationList({
             online={c.kind === "direct" && c.other_user_id !== null && onlineIds.has(c.other_user_id) && c.other_is_active}
             open={openId === c.id}
             onOpenChange={(o) => setOpenId(o ? c.id : null)}
+            pinned={c.id === pinnedId}
+            onTogglePin={() => { onPinChange(c.id === pinnedId ? null : c.id); setOpenId(null); }}
             onAskDelete={() => setConfirm(c)}
           />
         ))}
@@ -200,9 +203,9 @@ export function ConversationList({
   );
 }
 
-const DELETE_WIDTH = 84;
+const ACTIONS_WIDTH = 144;
 
-/** One conversation row that swipes left (touch) or shows a trash button (pointer) to delete. */
+/** Reveal row actions by swiping left or choosing More actions. */
 function ConversationRow({
   c,
   myId,
@@ -211,6 +214,8 @@ function ConversationRow({
   open,
   onOpenChange,
   onAskDelete,
+  pinned,
+  onTogglePin,
 }: {
   c: ConversationSummary;
   myId: string;
@@ -219,6 +224,8 @@ function ConversationRow({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAskDelete: () => void;
+  pinned: boolean;
+  onTogglePin: () => void;
 }) {
   const name = conversationName(c);
   const unread = c.unread_count > 0;
@@ -226,7 +233,7 @@ function ConversationRow({
   const start = useRef<{ x: number; y: number; swiping: boolean } | null>(null);
 
   // How far the row is slid left right now.
-  const offset = drag ?? (open ? -DELETE_WIDTH : 0);
+  const offset = drag ?? (open ? -ACTIONS_WIDTH : 0);
 
   function onTouchStart(e: React.TouchEvent) {
     const t = e.touches[0]!;
@@ -239,8 +246,8 @@ function ConversationRow({
     const dy = t.clientY - start.current.y;
     if (!start.current.swiping && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) start.current.swiping = true;
     if (start.current.swiping) {
-      const base = open ? -DELETE_WIDTH : 0;
-      setDrag(Math.max(-DELETE_WIDTH - 12, Math.min(0, base + dx)));
+      const base = open ? -ACTIONS_WIDTH : 0;
+      setDrag(Math.max(-ACTIONS_WIDTH - 12, Math.min(0, base + dx)));
     }
   }
   function resetSwipe() {
@@ -249,23 +256,29 @@ function ConversationRow({
   }
 
   function onTouchEnd() {
-    if (start.current?.swiping) onOpenChange(offset < -DELETE_WIDTH / 2);
+    if (start.current?.swiping) onOpenChange(offset < -ACTIONS_WIDTH / 2);
     resetSwipe();
   }
 
   return (
     <li className="group/row relative overflow-hidden rounded-[1.75rem]">
-      {/* Delete action revealed behind the row. */}
+      {/* Swipe actions sit behind the conversation link. */}
       <div
-        className={cn("absolute inset-y-0 right-0 flex items-stretch pr-2", offset === 0 && "invisible")}
+        className={cn("absolute inset-y-0 right-0 flex items-stretch gap-2 pr-2", offset === 0 && "invisible")}
         aria-hidden={!open}
       >
+        <button type="button" onClick={onTogglePin} tabIndex={open ? 0 : -1}
+          aria-label={`${pinned ? "Unpin" : "Pin"} chat with ${name}`}
+          className="my-1 flex w-16 flex-col items-center justify-center gap-0.5 rounded-xl bg-primary text-xs font-medium text-primary-foreground">
+          {pinned ? <PinOff className="size-5" /> : <Pin className="size-5" />}
+          {pinned ? "Unpin" : "Pin"}
+        </button>
         <button
           type="button"
           onClick={onAskDelete}
           tabIndex={open ? 0 : -1}
           aria-label={`Delete chat with ${name}`}
-          className="my-1 flex w-[76px] flex-col items-center justify-center gap-0.5 rounded-xl bg-destructive text-xs font-medium text-destructive-foreground"
+          className="my-1 flex w-16 flex-col items-center justify-center gap-0.5 rounded-xl bg-destructive text-xs font-medium text-destructive-foreground"
         >
           <Trash2 className="size-5" />
           Delete
@@ -315,6 +328,7 @@ function ConversationRow({
         <div className="min-w-0 flex-1 py-1.5 pl-1">
           <div className="flex items-baseline gap-2">
             <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.01em]">{name}{c.kind === "direct" && <OfficialBadge email={c.other_email} />}</span>
+            {pinned && <Pin className="size-3 shrink-0 self-center text-primary" aria-label="Pinned" />}
             {c.last_message_created_at && (
               <time dateTime={c.last_message_created_at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
                 {formatListTime(c.last_message_created_at)}
@@ -331,11 +345,11 @@ function ConversationRow({
       {offset === 0 && (
         <button
           type="button"
-          onClick={onAskDelete}
-          aria-label={`Delete chat with ${name}`}
-          className="absolute right-2 top-1/2 z-20 hidden size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground opacity-0 hover:bg-destructive hover:text-destructive-foreground focus-visible:opacity-100 pointer-fine:grid pointer-fine:group-hover/row:opacity-100"
+          onClick={() => onOpenChange(true)}
+          aria-label={`More actions for ${name}`}
+          className="absolute right-2 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground opacity-0 hover:bg-destructive hover:text-destructive-foreground pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-fine:pointer-events-auto pointer-fine:group-hover/row:opacity-100"
         >
-          <Trash2 className="size-4" />
+          <MoreHorizontal className="size-4" />
         </button>
       )}
     </li>
