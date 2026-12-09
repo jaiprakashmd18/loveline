@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ArrowRight, Heart, Images, Mail, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Heart, Images, Mail, MessageCircle, QrCode, Sparkles } from "lucide-react";
 import { getAccessState } from "@/lib/access";
 import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
@@ -60,6 +60,7 @@ export default async function Home() {
               {member
                 ? <Link className={styles.primary} href="/chat">Open Loveline <ArrowRight size={18} /></Link>
                 : <Link className={styles.primary} href="/signup">Get started <ArrowRight size={18} /></Link>}
+              <Link className={styles.secondary} href="/login/link-device"><QrCode size={18} aria-hidden="true" /> Link a device</Link>
             </div>
           </div>
           <figure className={styles.preview}>
