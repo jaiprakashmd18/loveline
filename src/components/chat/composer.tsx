@@ -188,7 +188,7 @@ export function Composer({
   if (recorder.state === "recording") {
     const nearLimit = recorder.elapsed > MAX_VOICE_NOTE_MS - 15_000;
     return (
-      <div className="pb-safe px-2 pt-2 sm:px-4">
+      <div className="pb-safe px-3 pt-2 sm:px-4">
         <div className="glass mx-auto flex max-w-4xl items-center gap-3 rounded-full py-1 pl-1 pr-1">
           <Button variant="ghost" size="icon" aria-label="Cancel recording" onClick={recorder.cancel}>
             <Trash2 className="text-destructive" />
@@ -431,7 +431,7 @@ export function Composer({
               }}
               aria-describedby="composer-hint"
               className={cn(
-                "block max-h-[min(200px,22cqh)] min-h-[44px] w-full resize-none bg-transparent py-[8px] pl-4 text-[17px] leading-[22px] placeholder:text-muted-foreground focus-visible:outline-none pointer-fine:text-[15px]",
+                "block max-h-[min(200px,22cqh)] min-h-[44px] w-full resize-none bg-transparent py-[8px] pl-4 text-base leading-[22px] placeholder:text-muted-foreground focus-visible:outline-none pointer-fine:text-[15px]",
                 onSendSticker && !editing ? "pr-10" : "pr-4",
               )}
             />

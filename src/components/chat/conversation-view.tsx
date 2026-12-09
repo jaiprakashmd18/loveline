@@ -562,7 +562,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <header
           className="relative z-20 shrink-0 border-b border-border/35 bg-background/35 backdrop-blur-xl backdrop-saturate-150 pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
-          <div className="flex items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-5">
+          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
@@ -579,7 +579,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                className="flex min-w-0 flex-1 items-center gap-2 text-left"
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
@@ -602,7 +602,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <h2 className="truncate text-base font-semibold tracking-tight">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
+                    <h2 className="truncate text-[15px] font-semibold tracking-tight sm:text-base">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
                     <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                   </div>
                   <p

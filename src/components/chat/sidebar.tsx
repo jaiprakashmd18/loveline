@@ -69,10 +69,10 @@ export function Sidebar() {
 
   return (
     <>
-      <header className="shrink-0 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] split:pt-4">
+      <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 split:pt-4">
         <div className="flex h-11 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Image src="/icon.svg" width={36} height={36} alt="" className="shrink-0 rounded-xl ring-1 ring-border" unoptimized />
+            <Image src="/icon.svg" width={40} height={40} alt="" className="shrink-0 rounded-xl ring-1 ring-border" unoptimized />
             <span className="truncate font-semibold">{APP_NAME}</span>
           </div>
           <div className="flex items-center gap-1">
@@ -100,14 +100,14 @@ export function Sidebar() {
             )}
           </div>
         </div>
-        <div className="mb-3 mt-5 flex items-center justify-between gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
+        <div className="mb-3 mt-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[clamp(1.625rem,6vw,1.875rem)] font-semibold leading-tight tracking-tight">Inbox</h1>
           {!isOfficialAccount(access.email) && (
             <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />
           )}
         </div>
         <div className="relative mt-2">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             aria-label="Search conversations and messages"
@@ -115,7 +115,7 @@ export function Sidebar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            className="h-11 rounded-full glass pl-9 pr-9 text-[17px] pointer-fine:text-[15px]"
+            className="h-11 rounded-full glass pl-10 pr-10 text-base pointer-fine:text-[15px]"
             maxLength={100}
           />
           {query && (
@@ -123,7 +123,7 @@ export function Sidebar() {
               type="button"
               aria-label="Clear search"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"
+              className="absolute right-0.5 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
             >
               <X className="size-4" />
             </button>
@@ -152,7 +152,7 @@ export function Sidebar() {
         <Button
           type="button"
           size="icon"
-          className="absolute bottom-2 right-4 z-10 size-14 rounded-full shadow-lg [&_svg]:size-6"
+          className="absolute bottom-2 right-4 z-10 size-[3.25rem] rounded-full shadow-lg [&_svg]:size-6"
           onClick={() => setNewOpen(true)}
           aria-label="New conversation"
           title="New chat"

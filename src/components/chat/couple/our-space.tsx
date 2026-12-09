@@ -160,17 +160,17 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
   });
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-grouped px-4 pb-safe pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-      <div className="mx-auto grid max-w-3xl gap-5">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-grouped px-3 pb-safe pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
+      <div className="mx-auto grid max-w-3xl gap-4 sm:gap-5">
         <Button asChild variant="ghost" className="w-fit"><Link href={chatHref}><ArrowLeft /> Back to chat</Link></Button>
         {!allowed ? <p>{loading ? "Loading conversation…" : "Our Space is available in one-to-one chats."}</p> : (
           <>
-            <header className="relative isolate -mx-4 flex min-h-64 flex-col justify-end overflow-hidden bg-[#351222] p-6 text-white sm:mx-0 sm:min-h-80 sm:rounded-3xl sm:p-10">
+            <header className="relative isolate flex min-h-52 flex-col justify-end overflow-hidden rounded-3xl bg-[#351222] p-5 text-white sm:min-h-80 sm:p-10">
               {/* eslint-disable-next-line @next/next/no-img-element -- private signed media */}
               {coverUrl && <img src={coverUrl} alt="" className="absolute inset-0 -z-20 size-full object-cover" />}
               <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#170811] via-[#170811]/75 to-[#170811]/15" aria-hidden />
               <Heart className="mb-4 size-7 fill-rose-300 text-rose-300" aria-hidden />
-              <h1 className="text-4xl font-semibold tracking-tight">Our Space</h1>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Our Space</h1>
               <p className="mt-2">{conversationName(conversation)}</p>
               {together && <p className="mt-2 text-rose-200">{daysTogether(together.on_date, now)} days together</p>}
               {anniversary && <p className="text-rose-200">Anniversary in {anniversary.daysUntil} days</p>}

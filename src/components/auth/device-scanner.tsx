@@ -70,7 +70,7 @@ function Scanner() {
       </label>
       <Button disabled={busy || code.length !== 6}>Approve sign-in</Button>
       <Button type="button" variant="outline" onClick={() => { setId(""); setCode(""); setError(""); }}>Scan another code</Button>
-    </form> : scanning ? <video ref={video} muted playsInline className="w-full rounded-2xl bg-black" aria-label="QR scanner camera" />
+    </form> : scanning ? <video ref={video} muted playsInline className="aspect-[4/3] w-full rounded-2xl bg-black object-cover" aria-label="QR scanner camera" />
       : <Button onClick={() => { setError(""); setScanning(true); }}>Open camera</Button>}
     {error && <p role="alert" className="text-sm">{error}</p>}
   </>;
@@ -80,7 +80,7 @@ export function DeviceScanner() {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild>
-      <Button size="icon-sm" variant="ghost" aria-label="Link a device" title="Link a device"><ScanQrCode /></Button>
+      <Button size="icon" variant="ghost" className="glass size-11 text-primary [&_svg]:size-5" aria-label="Link a device" title="Link a device"><ScanQrCode aria-hidden /></Button>
     </DialogTrigger>
     <DialogContent aria-describedby={undefined}>
       <DialogTitle>Link a device</DialogTitle>

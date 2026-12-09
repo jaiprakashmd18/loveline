@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       id="main"
       className="grid min-h-dvh bg-grouped lg:grid-cols-[minmax(0,1fr)_minmax(26rem,0.85fr)]"
     >
-      <div className="login-brand flex flex-col justify-between gap-8 px-6 pb-8 pt-[max(2rem,env(safe-area-inset-top))] text-[#fff7f2] sm:px-12 lg:p-14">
+      <div className="login-brand flex flex-col justify-between gap-5 px-4 pb-5 pt-[max(1rem,env(safe-area-inset-top))] sm:gap-8 sm:pb-8 text-[#fff7f2] sm:px-12 lg:p-14">
         <div className="flex items-center gap-3 text-lg font-semibold">
           <Image src="/icon.svg" width={48} height={48} alt="" className="rounded-xl ring-1 ring-[#f6a8bb]/30" unoptimized />
           {APP_NAME}
@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </Link>
       </div>
 
-      <section className="grid items-center px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-10 lg:pt-[max(2rem,env(safe-area-inset-top))]">
+      <section className="grid items-center px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 sm:px-10 sm:pt-8 lg:pt-[max(2rem,env(safe-area-inset-top))]">
         <div className="mx-auto w-full max-w-md">
           <h1 className="mb-5 text-3xl font-semibold tracking-tight">Sign in</h1>
           <LoginForm errorKey={typeof error === "string" ? error : undefined} />
