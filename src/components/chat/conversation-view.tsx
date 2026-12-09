@@ -111,7 +111,7 @@ import type {
 } from "@/types/app";
 
 const headerGlass = "rounded-full border border-white/20 bg-background/35 bg-linear-to-b from-white/20 via-white/5 to-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.20),0_4px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none";
-const headerControl = cn(headerGlass, "text-primary hover:bg-background/55 focus-visible:bg-background/55");
+const headerControl = cn(headerGlass, "text-primary hover:bg-background/55 focus-visible:bg-background/55 [&_svg]:size-5");
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -579,15 +579,15 @@ export function ConversationView({ conversationId }: { conversationId: string })
           ref={headerRef}
           className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-transparent [&>*]:pointer-events-auto pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
-          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-3 sm:px-5">
+          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-2 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
-              className={cn(headerControl, "flex h-11 min-w-11 shrink-0 items-center justify-center gap-0.5 px-1.5 split:hidden")}
+              className={cn(headerControl, "relative flex size-11 shrink-0 items-center justify-center split:hidden")}
             >
-              <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden />
+              <ChevronLeft className="size-5" strokeWidth={2.5} aria-hidden />
               {otherUnread > 0 && (
-                <span className="grid min-w-[1.4rem] place-items-center rounded-full bg-primary px-1 text-xs font-semibold leading-5 text-primary-foreground">
+                <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground">
                   {otherUnread > 99 ? "99+" : otherUnread}
                 </span>
               )}
@@ -596,12 +596,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className={cn(headerGlass, "flex min-w-0 flex-1 items-center gap-1.5 py-1 pl-1 pr-1.5 text-left")}
+                className={cn(headerGlass, "flex h-11 min-w-0 flex-1 items-center gap-1.5 pl-1 pr-1.5 text-left")}
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
                   {isGroup ? (
-                    <GroupAvatar path={summary.avatar_path} name={title} className="size-9 ring-1 ring-border/50 sm:size-10" />
+                    <GroupAvatar path={summary.avatar_path} name={title} className="size-[34px] ring-1 ring-border/50" />
                   ) : (
                     <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-11 shadow-sm" />
                   )}
@@ -619,7 +619,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <h2 className="truncate text-[15px] font-semibold tracking-tight sm:text-base">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
+                    <h2 className="truncate text-[15px] font-semibold leading-4 tracking-tight sm:text-base">{title}{!isGroup && <OfficialBadge email={summary?.other_email} />}</h2>
                     <ChevronRight className="size-3 shrink-0 text-muted-foreground" aria-hidden />
                   </div>
                   <p
@@ -651,7 +651,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-11 items-center gap-1.5">
+                <div className="flex h-11 items-center gap-1.5 sm:gap-2">
                 {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
