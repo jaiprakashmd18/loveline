@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import AcceptInvite from "@/app/join/accept/page";
 
-vi.mock("next/headers", () => ({ cookies: async () => ({ has: () => true }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "00000000-0000-4000-8000-000000000001" }) }) }));
 vi.mock("@/lib/access", () => ({ getAccess: async () => ({ is_active: true }) }));
 vi.mock("@/app/join/accept/actions", () => ({ respondToPartnerInvite: async () => {} }));
 

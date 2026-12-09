@@ -30,6 +30,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="mx-auto w-full max-w-md">
           <h1 className="mb-5 text-3xl font-semibold tracking-tight">Sign in</h1>
           <LoginForm errorKey={typeof error === "string" ? error : undefined} />
+          <Link href="/login/link-device" className="mt-4 inline-block rounded-full border px-4 py-2 text-sm">Sign in with a QR code</Link>
           <Link href="/privacy" className="mt-6 inline-block text-sm text-muted-foreground underline underline-offset-4 lg:hidden">
             Privacy notice
           </Link>

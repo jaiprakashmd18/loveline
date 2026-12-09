@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
+import { LinkedDevices } from "@/components/settings/linked-devices";
 import { AppLockCard } from "@/components/app-lock/app-lock-card";
 import { NotificationPrivacy } from "@/components/settings/notification-privacy";
 import { SupportContacts } from "@/components/welcome-support";
@@ -170,6 +171,7 @@ export function SettingsView() {
           </Card>
 
           <AppSettingsCard />
+          <LinkedDevices />
 
           <Card className="glass-panel">
             <CardHeader>

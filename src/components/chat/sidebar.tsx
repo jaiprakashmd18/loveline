@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { DeviceScanner } from "@/components/auth/device-scanner";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { PartnerInvite } from "./partner-invite";
@@ -75,6 +76,7 @@ export function Sidebar() {
             <span className="truncate font-semibold">{APP_NAME}</span>
           </div>
           <div className="flex items-center gap-1">
+            <DeviceScanner />
             {access.role === "admin" && (
               <Button
                 asChild
