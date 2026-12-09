@@ -161,7 +161,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-grouped px-3 pb-safe pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-      <div className="mx-auto grid max-w-3xl gap-4 sm:gap-5">
+      <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-4 sm:gap-5">
         <Button asChild variant="ghost" className="w-fit"><Link href={chatHref}><ArrowLeft /> Back to chat</Link></Button>
         {!allowed ? <p>{loading ? "Loading conversation…" : "Our Space is available in one-to-one chats."}</p> : (
           <>
