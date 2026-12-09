@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { chosenTone, playTone } from "@/lib/personal-tones";
 import { Phone, Video } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
@@ -26,7 +27,7 @@ function Media({ stream, local, video }: { stream: MediaStream; local?: boolean;
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
   const { supabase, access } = useApp();
-  const { getConversation } = useChat();
+  const { getConversation, subscribe } = useChat();
   const [call, setCall] = useState<Call | null>(null);
   const [ready, setReady] = useState(false);
   const controller = useRef<DirectCall | null>(null);
@@ -83,38 +84,27 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const incomingId = call?.phase === "incoming" ? call.id : null;
+  const peer = call?.peer;
   useEffect(() => {
-    if (!incomingId || !window.AudioContext) return;
+    if (!incomingId || !window.AudioContext || document.hidden) return;
     const ctx = sound.current ??= new AudioContext();
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    gain.connect(ctx.destination);
-    const tones = [440, 480].map(frequency => {
-      const tone = ctx.createOscillator();
-      tone.frequency.value = frequency;
-      tone.connect(gain);
-      tone.start();
-      return tone;
+    const stop = playTone(ctx, chosenTone(access.user_id, "call", peer), true);
+    document.addEventListener("visibilitychange", stop, { once: true });
+    return () => { document.removeEventListener("visibilitychange", stop); stop(); };
+  }, [incomingId, peer, access.user_id]);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    const unsubscribe = subscribe(event => {
+      if (event.type !== "insert" || document.hidden || sound.current?.state !== "running") return;
+      const message = event.message;
+      if (!message.sender_id || message.sender_id === access.user_id || message.system_event) return;
+      const tone = chosenTone(access.user_id, "message", message.sender_id);
+      if (tone === "silent") return;
+      stop?.();
+      stop = playTone(sound.current, tone, false);
     });
-    function ring() {
-      if (ctx.state !== "running" || document.hidden) return;
-      const t = ctx.currentTime;
-      for (const offset of [0, 0.42]) {
-        gain.gain.setValueAtTime(0, t + offset);
-        gain.gain.linearRampToValueAtTime(0.075, t + offset + 0.03);
-        gain.gain.setValueAtTime(0.075, t + offset + 0.27);
-        gain.gain.linearRampToValueAtTime(0, t + offset + 0.3);
-      }
-    }
-    ring();
-    const timer = window.setInterval(ring, 2400);
-    return () => {
-      window.clearInterval(timer);
-      gain.disconnect();
-      tones.forEach(tone => { tone.stop(); tone.disconnect(); });
-    };
-  }, [incomingId]);
-
+    return () => { unsubscribe(); stop?.(); };
+  }, [subscribe, access.user_id]);
   const summary = call && getConversation(call.chat);
   const name = summary?.other_display_name || summary?.other_email || "your chat contact";
   const audio = call?.local?.getAudioTracks()[0];
