@@ -110,7 +110,7 @@ import type {
   UiMessage,
 } from "@/types/app";
 
-const headerControl = "rounded-full border border-border/45 bg-background/20 text-primary shadow-sm backdrop-blur-md hover:bg-background/40 [@media(prefers-reduced-transparency:reduce)]:bg-card";
+const headerControl = "rounded-full border border-foreground/20 bg-transparent text-primary hover:bg-foreground/10 focus-visible:bg-foreground/10 [@media(prefers-reduced-transparency:reduce)]:bg-card";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -248,6 +248,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [jumpTarget, setJumpTarget] = useState<string | null>(() => searchParams.get("m"));
   const scrollRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const atBottomRef = useRef(true);
   const [showLatest, setShowLatest] = useState(false);
   const prevCountRef = useRef(0);
@@ -451,6 +452,19 @@ export function ConversationView({ conversationId }: { conversationId: string })
     return () => observer.disconnect();
   }, [showConversation]);
 
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const viewport = scrollRef.current;
+    if (!header || !viewport) return;
+    // Keep room before the oldest message while letting content scroll behind the floating controls.
+    const measure = () => viewport.style.setProperty("--chat-header-height", `${header.offsetHeight}px`);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [showConversation]);
+
   // Keep scroll anchored: stick to bottom for new messages, preserve position
   // when older messages are prepended.
   useLayoutEffect(() => {
@@ -561,7 +575,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          className="relative z-20 shrink-0 bg-transparent pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          ref={headerRef}
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-transparent [&>*]:pointer-events-auto pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
           <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
@@ -580,7 +595,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-background/15 py-1 pl-1 pr-1.5 text-left backdrop-blur-sm [@media(prefers-reduced-transparency:reduce)]:bg-card"
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-transparent py-1 pl-1 pr-1.5 text-left [@media(prefers-reduced-transparency:reduce)]:bg-card"
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
@@ -811,7 +826,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <div
           ref={scrollRef}
           onScroll={onScroll}
-          className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain py-3"
+          className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 pt-[calc(var(--chat-header-height,4rem)+0.75rem)] scroll-pt-[var(--chat-header-height,4rem)]"
           role="log"
           aria-live="polite"
           aria-relevant="additions"
