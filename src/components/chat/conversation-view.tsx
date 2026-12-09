@@ -110,7 +110,7 @@ import type {
   UiMessage,
 } from "@/types/app";
 
-const headerControl = "rounded-full border border-border/60 bg-background/30 text-primary shadow-sm backdrop-blur-md hover:bg-background/55 [@media(prefers-reduced-transparency:reduce)]:bg-card";
+const headerControl = "rounded-full border border-border/45 bg-background/20 text-primary shadow-sm backdrop-blur-md hover:bg-background/40 [@media(prefers-reduced-transparency:reduce)]:bg-card";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -475,20 +475,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
     prevScrollHeightRef.current = el.scrollHeight;
   }, [messages, access.user_id]);
 
-  useEffect(() => {
-    const viewport = scrollRef.current;
-    if (!viewport || typeof IntersectionObserver === "undefined") return;
-    const timestamps = viewport.querySelectorAll<HTMLElement>("[data-chat-timestamp]");
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const clipsTop = entry.rootBounds !== null && entry.boundingClientRect.top < entry.rootBounds.top;
-        entry.target.toggleAttribute("data-clipped-top", clipsTop);
-      }
-    }, { root: viewport, threshold: [0, 1] });
-    timestamps.forEach(timestamp => observer.observe(timestamp));
-    return () => observer.disconnect();
-  }, [messages, showConversation]);
-
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -575,7 +561,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          className="relative z-20 shrink-0 bg-linear-to-b from-background/45 to-transparent pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          className="relative z-20 shrink-0 bg-transparent pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
           <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
@@ -594,7 +580,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-background/25 py-1 pl-1 pr-1.5 text-left backdrop-blur-sm [@media(prefers-reduced-transparency:reduce)]:bg-card"
+                className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-background/15 py-1 pl-1 pr-1.5 text-left backdrop-blur-sm [@media(prefers-reduced-transparency:reduce)]:bg-card"
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
@@ -879,7 +865,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   const newDay = needsTimeHeader(prev, m);
                   const divider = newDay && (
                     <p className="mb-1 mt-5 text-center text-[11px] font-medium text-muted-foreground">
-                      <span data-chat-timestamp className="inline-block px-2.5 py-1 text-foreground/85 data-[clipped-top]:invisible">{formatTimeHeader(m.created_at)}</span>
+                      <span className="inline-block rounded-full bg-background/45 px-2.5 py-1 text-foreground backdrop-blur-sm">{formatTimeHeader(m.created_at)}</span>
                     </p>
                   );
                   if (m.system_event) {
