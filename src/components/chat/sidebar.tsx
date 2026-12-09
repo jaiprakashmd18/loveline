@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Inbox, MessageCircle, Search, Shield, SquarePen, WifiOff, X } from "lucide-react";
+import { Heart, Inbox, MessageCircle, Search, Shield, Plus, WifiOff, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -100,18 +100,10 @@ export function Sidebar() {
         </div>
         <div className="mb-3 mt-5 flex items-center justify-between gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Inbox</h1>
-          <Button onClick={() => setNewOpen(true)} className="shrink-0 gap-2 rounded-full" aria-label="New conversation">
-            <SquarePen className="size-4" aria-hidden />
-            New chat
-          </Button>
+          {!isOfficialAccount(access.email) && (
+            <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />
+          )}
         </div>
-        {!isOfficialAccount(access.email) && (needsPartner ? (
-          <section className="mb-3 grid gap-2 rounded-3xl glass-panel p-4">
-            <h2 className="font-semibold">Start a chat with your partner</h2>
-            <p className="text-sm text-muted-foreground">Share a private invitation to open your chat together.</p>
-            <PartnerInvite prominent onEmailInvite={openEmailInvite} />
-          </section>
-        ) : <PartnerInvite prominent={false} onEmailInvite={openEmailInvite} />)}
         <div className="relative mt-2">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -143,17 +135,29 @@ export function Sidebar() {
         </div>
       )}
 
-      <nav aria-label="Conversation list" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
-        {!query.trim() && showUpdates && <section className="mx-3 mb-3 rounded-3xl border border-primary/30 bg-primary/10 p-3">
-          <h2 className="text-sm font-semibold text-primary">New in Loveline</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Swipe left to pin a chat, preview chat themes, and jump from a photo to its message.</p>
-        </section>}
-        {query.trim().length >= 2 ? (
-          <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
-        ) : (
-          <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} onNew={() => setNewOpen(true)} />
-        )}
-      </nav>
+      <div className="relative flex min-h-0 flex-1">
+        <nav aria-label="Conversation list" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-20">
+          {!query.trim() && showUpdates && <section className="mx-3 mb-3 rounded-3xl border border-primary/30 bg-primary/10 p-3">
+            <h2 className="text-sm font-semibold text-primary">New in Loveline</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Swipe left to pin a chat, preview chat themes, and jump from a photo to its message.</p>
+          </section>}
+          {query.trim().length >= 2 ? (
+            <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
+          ) : (
+            <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} onNew={() => setNewOpen(true)} />
+          )}
+        </nav>
+        <Button
+          type="button"
+          size="icon"
+          className="absolute bottom-2 right-4 z-10 size-14 rounded-full shadow-lg [&_svg]:size-6"
+          onClick={() => setNewOpen(true)}
+          aria-label="New conversation"
+          title="New chat"
+        >
+          <Plus aria-hidden />
+        </Button>
+      </div>
 
       <nav aria-label="Loveline shortcuts" className="mx-3 mt-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-1 rounded-[2rem] glass-panel p-1.5 ring-1 ring-inset ring-white/10">
         <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => setQuery("")} className={dockItem + " bg-primary/15 text-primary"}>
