@@ -41,7 +41,6 @@ import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
 import { conversationName } from "@/components/chat/conversation-list";
 import { ConversationInfoDialog } from "@/components/chat/conversation-info-dialog";
-import { WelcomeSupport } from "@/components/welcome-support";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AppearanceDialog } from "@/components/chat/couple/appearance-dialog";
 import { DailyQuestionDialog, dailyQuestionStatus } from "@/components/chat/couple/daily-question";
@@ -198,7 +197,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     }
   }
 
-  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | "support" | null>(null);
+  const [panel, setPanel] = useState<"list" | "dates" | "notes" | "look" | "daily" | "mood" | "plans" | null>(null);
   // Loveline Plus: the couple pack is unlocked if either partner subscribes.
   const [otherPlus, setOtherPlus] = useState(false);
   const [plus, setPlus] = useState<{ open: boolean; feature?: string }>({ open: false });
@@ -561,7 +560,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          className="relative z-20 shrink-0 border-b bg-background pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          className="relative z-20 shrink-0 border-b glass-bar pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
           <div className="flex items-center gap-2 px-3 pb-2 sm:gap-3 sm:px-5">
             <Link
@@ -764,7 +763,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     <DropdownMenuItem onSelect={() => setInfoOpen(true)}>
                       <Info /> {isGroup ? "Group info" : "Contact info"}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setPanel("support")}>Welcome &amp; support</DropdownMenuItem>
                     <DropdownMenuItem destructive onSelect={() => setConfirmDeleteChat(true)}>
                       <Trash2 /> Delete chat
                     </DropdownMenuItem>
@@ -965,7 +963,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             )}
           </div>
         </div>
-        <div className="relative z-10 shrink-0 border-t bg-background">
+        <div className="relative z-10 shrink-0 border-t glass-bar">
           {showLatest && <Button type="button" variant="outline" size="sm" className="absolute -top-12 right-3 bg-background shadow-md" onClick={() => {
             const view = scrollRef.current;
             if (view) view.scrollTop = view.scrollHeight;
@@ -975,7 +973,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           {officialUpdates ? (
             <div className="px-4 py-3 text-center">
               <p className="text-sm font-semibold">Official Loveline updates</p>
-              <p className="text-xs text-muted-foreground">Only Jai can post here. <button className="underline" onClick={() => setPanel("support")}>Contact support</button></p>
+              <p className="text-xs text-muted-foreground">Only Jai can post here.</p>
             </div>
           ) : <Composer
             disabled={loading || otherInactive}
@@ -1060,12 +1058,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
         onOpenChange={(o) => setPanel(o ? "mood" : null)}
         onChanged={loadMoods}
       />
-      <Dialog open={panel === "support"} onOpenChange={(open) => { if (!open) setPanel(null); }}>
-        <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
-          <DialogTitle>Welcome to Loveline 💚</DialogTitle>
-          <WelcomeSupport />
-        </DialogContent>
-      </Dialog>
       <Dialog open={!!forwarding} onOpenChange={open => { if (!open && !forwardLock.current) setForwarding(null); }}>
         <DialogContent aria-describedby={undefined}>
           <DialogTitle>Forward to a chat</DialogTitle>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Inbox, MessageCircle, Search, Settings, Shield, SquarePen, WifiOff, X } from "lucide-react";
+import { Heart, Inbox, MessageCircle, Search, Shield, SquarePen, WifiOff, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -10,13 +10,12 @@ import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
 import { PartnerInvite } from "./partner-invite";
 import { isOfficialAccount } from "@/lib/official-account";
-import { WelcomeSupport } from "@/components/welcome-support";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar } from "@/components/ui/avatar";
+import { displayNameOf } from "@/lib/format";
 import { ConversationList } from "@/components/chat/conversation-list";
 import { MessageRequests } from "@/components/chat/message-requests";
 import { NewConversationDialog } from "@/components/chat/new-conversation-dialog";
 import { SearchResults } from "@/components/chat/search-results";
-import { UserMenu } from "@/components/chat/user-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePendingRequests } from "@/hooks/use-pending-requests";
@@ -97,12 +96,6 @@ export function Sidebar() {
                 </Link>
               </Button>
             )}
-            <Button asChild variant="ghost" size="icon-sm" className="text-primary hover:bg-transparent" aria-label="Settings" title="Settings">
-              <Link href="/settings">
-                <Settings />
-              </Link>
-            </Button>
-            <UserMenu />
           </div>
         </div>
         <div className="mb-3 mt-5 flex items-center justify-between gap-2">
@@ -113,7 +106,7 @@ export function Sidebar() {
           </Button>
         </div>
         {!isOfficialAccount(access.email) && (needsPartner ? (
-          <section className="mb-3 grid gap-2 rounded-3xl border bg-card p-4">
+          <section className="mb-3 grid gap-2 rounded-3xl glass-panel p-4">
             <h2 className="font-semibold">Start a chat with your partner</h2>
             <p className="text-sm text-muted-foreground">Share a private invitation to open your chat together.</p>
             <PartnerInvite prominent onEmailInvite={openEmailInvite} />
@@ -128,7 +121,7 @@ export function Sidebar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            className="h-11 rounded-full bg-background pl-9 pr-9 text-[17px] pointer-fine:text-[15px]"
+            className="h-11 rounded-full glass pl-9 pr-9 text-[17px] pointer-fine:text-[15px]"
             maxLength={100}
           />
           {query && (
@@ -162,7 +155,7 @@ export function Sidebar() {
         )}
       </nav>
 
-      <nav aria-label="Loveline shortcuts" className="mx-3 mt-2 grid shrink-0 grid-cols-4 gap-1 rounded-[1.75rem] border bg-card/90 p-1.5 shadow-lg backdrop-blur-xl">
+      <nav aria-label="Loveline shortcuts" className="mx-3 mt-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-1 rounded-[2rem] glass-panel p-1.5 ring-1 ring-inset ring-white/10">
         <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => setQuery("")} className={dockItem + " bg-primary/15 text-primary"}>
           <MessageCircle className="size-5" /> Chats
           {unread > 0 && <span aria-label={`${unread} unread messages`} className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
@@ -173,16 +166,13 @@ export function Sidebar() {
             toast.info("Swipe left on your partner’s chat and tap Pin to open Our Space here.");
           }} className={dockItem + " disabled:opacity-50"}><Heart className="size-5" /> Our Space</button>}
         <button type="button" onClick={() => setRequestsOpen(true)} className={dockItem}><Inbox className="size-5" /> Requests</button>
-        <Link href="/settings" className={dockItem}><Settings className="size-5" /> Settings</Link>
+        <Link href="/settings" className={dockItem}>
+          <Avatar name={displayNameOf(access.display_name, access.email)} seed={access.user_id}
+            path={access.avatar_path} className="size-6 text-[10px] ring-1 ring-border" />
+          Settings
+        </Link>
       </nav>
 
-      <Dialog>
-        <DialogTrigger className="mx-4 mb-2 self-start py-2 text-sm underline">Report a bug or urgent issue</DialogTrigger>
-        <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
-          <DialogTitle>Contact Jai</DialogTitle>
-          <WelcomeSupport />
-        </DialogContent>
-      </Dialog>
       <MessageRequests open={requestsOpen} onOpenChange={setRequestsOpen} />
       <NewConversationDialog key={emailInvite ? "invite" : "chat"} initialMode={emailInvite ? "invite" : "chat"} open={newOpen} onOpenChange={open => { setNewOpen(open); if (!open) setEmailInvite(false); }} />
     </>
