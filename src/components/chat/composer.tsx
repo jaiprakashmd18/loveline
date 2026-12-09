@@ -26,6 +26,8 @@ export interface ReplyingState {
   text: string;
 }
 
+export const chatControlGlass = "rounded-full border border-white/20 bg-background/35 bg-linear-to-b from-white/20 via-white/5 to-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.20),0_4px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none";
+
 export function Composer({
   disabled,
   disabledReason,
@@ -392,14 +394,15 @@ export function Composer({
               aria-label="Add: photos, camera, stickers"
               aria-expanded={appsOpen || stickersOpen}
               className={cn(
-                "glass grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-transform active:scale-90 disabled:opacity-50",
+                chatControlGlass,
+                "grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-transform active:scale-90 disabled:opacity-50",
                 (appsOpen || stickersOpen) && "rotate-45 text-foreground",
               )}
             >
               <Plus className="size-5" strokeWidth={2.5} />
             </button>
           )}
-          <div className={cn("relative min-w-0 flex-1 rounded-[1.75rem] border bg-muted focus-within:border-primary/60", tooLong && "ring-2 ring-destructive")}>
+          <div className={cn(chatControlGlass, "relative min-w-0 flex-1 focus-within:border-primary/60", tooLong && "ring-2 ring-destructive")}>
             <label htmlFor="composer" className="sr-only">
               {editing ? "Edit message" : "Message"}
             </label>
@@ -456,19 +459,19 @@ export function Composer({
             ><Smile className="size-5" /></button>}
           </div>
           {showMic && <button type="button" disabled={disabled} aria-label="Open camera"
-            className="grid size-11 shrink-0 place-items-center rounded-full text-primary hover:bg-accent disabled:opacity-50"
+            className={cn(chatControlGlass, "grid size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-50")}
             onClick={() => cameraRef.current?.click()}>
             <Camera className="size-5" />
           </button>}
           {showMic ? (
             <button type="button" disabled={disabled} aria-label="Record voice message"
               onClick={() => void startRecording()}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-50">
+              className={cn(chatControlGlass, "grid size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-50")}>
               <Mic className="size-5" />
             </button>
           ) : (
             <button type="submit" disabled={!canSubmit} aria-label={editing ? "Save edit" : "Send message"}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95 disabled:opacity-40">
+              className={cn(chatControlGlass, "grid size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-40")}>
               {editing ? <Check className="size-5" /> : <ArrowUp className="size-5" />}
             </button>
           )}
