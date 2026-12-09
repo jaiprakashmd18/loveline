@@ -879,7 +879,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   const newDay = needsTimeHeader(prev, m);
                   const divider = newDay && (
                     <p className="mb-1 mt-5 text-center text-[11px] font-medium text-muted-foreground">
-                      <span data-chat-timestamp className="inline-block rounded-full bg-background/85 px-2.5 py-1 data-[clipped-top]:invisible">{formatTimeHeader(m.created_at)}</span>
+                      <span data-chat-timestamp className="inline-block px-2.5 py-1 text-foreground/85 data-[clipped-top]:invisible">{formatTimeHeader(m.created_at)}</span>
                     </p>
                   );
                   if (m.system_event) {
