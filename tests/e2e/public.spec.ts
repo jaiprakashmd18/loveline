@@ -95,3 +95,18 @@ test("device QR branding can be removed without regenerating the pairing", async
   await expect(page.getByText("123456", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+for (const width of [320, 375, 390, 768, 1440]) {
+  test(`public pages fit at ${width}px in both themes`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/", "/signup", "/forgot-password", "/login/link-device"]) {
+      for (const theme of ["dark", "light"]) {
+        await page.goto(path);
+        await page.evaluate(value => localStorage.setItem("theme", value), theme);
+        await page.reload();
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} in ${theme}`).toBe(width);
+      }
+    }
+  });
+}
