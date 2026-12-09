@@ -52,6 +52,8 @@ export function AppearanceDialog({
 }) {
   const { supabase, access, reportError } = useApp();
   const [busy, setBusy] = useState<"wallpaper" | "color" | "shared" | null>(null);
+  const [themeChoice, setThemeChoice] = useState<string | null | undefined>();
+  const shownTheme = themeChoice !== undefined ? themeChoice : sharedTheme;
   const fileRef = useRef<HTMLInputElement>(null);
   const wallpaper = allowSharedTheme ? sharedWallpaper : appearance.wallpaper_path;
   const { url: preview } = useSignedUrl(allowSharedTheme ? "chat-wallpapers" : AVATARS_BUCKET, wallpaper);
@@ -67,6 +69,7 @@ export function AppearanceDialog({
       const { error } = await supabase.rpc("set_shared_wallpaper", { p_chat: conversationId, p_path: change.wallpaper_path });
       if (error) throw error;
       await onSharedChanged();
+      setThemeChoice(undefined);
       return;
     }
     const before = latest.current;
@@ -127,7 +130,7 @@ export function AppearanceDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={next => { setThemeChoice(undefined); onOpenChange(next); }}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -141,13 +144,23 @@ export function AppearanceDialog({
           <p className="text-xs text-muted-foreground">Your shared wallpaper appears over the theme colours.</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(CHAT_THEMES).map(([id, name]) => (
-              <Button key={id} size="sm" variant={sharedTheme === id ? "default" : "outline"}
-                aria-pressed={sharedTheme === id} disabled={busy !== null} onClick={() => void changeSharedTheme(id)}>{name}</Button>
+              <Button key={id} size="sm" variant={shownTheme === id ? "default" : "outline"}
+                aria-pressed={shownTheme === id} disabled={busy !== null} onClick={() => setThemeChoice(id)}>{name}</Button>
             ))}
             {defaultIsDoomsday && <p className="text-xs text-muted-foreground">Doomsday is the December default. Choose any theme to change it for both of you.</p>}
-            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => void changeSharedTheme(null)}>Use default theme</Button>}
+            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setThemeChoice(null)}>Use default theme</Button>}
           </div>
         </section>}
+        {allowSharedTheme && <div className={cn("conversation-canvas overflow-hidden rounded-2xl border bg-background", `chat-theme-${shownTheme ?? (defaultIsDoomsday ? "doomsday" : "midnight-rose")}`)}>
+          <div className="relative isolate grid gap-2 overflow-hidden p-3 text-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element -- private wallpaper preview */}
+            {preview && <img src={preview} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-45" />}
+            <span className="w-fit rounded-full bg-background px-2 py-1 font-medium">Chat preview</span>
+            <span className="w-fit rounded-2xl bg-card px-3 py-2">Thinking of you</span>
+            <span className="ml-auto w-fit rounded-2xl bg-primary px-3 py-2 text-primary-foreground">Miss you too</span>
+          </div>
+        </div>}
+        {allowSharedTheme && themeChoice !== undefined && <Button disabled={busy !== null} onClick={() => void changeSharedTheme(themeChoice)}>Apply shared theme</Button>}
         <section className="grid gap-2">
           <h3 className="text-sm font-medium">Wallpaper</h3>
           <div className="flex items-center gap-3">

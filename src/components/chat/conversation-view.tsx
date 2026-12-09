@@ -3,6 +3,7 @@
 import { isOfficialAccount } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import {
+  ArrowDown,
   ChevronDown,
   ChevronLeft,
   Phone,
@@ -248,6 +249,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [jumpTarget, setJumpTarget] = useState<string | null>(() => searchParams.get("m"));
   const scrollRef = useRef<HTMLDivElement>(null);
   const atBottomRef = useRef(true);
+  const [showLatest, setShowLatest] = useState(false);
   const prevCountRef = useRef(0);
   const prevFirstIdRef = useRef<string | undefined>(undefined);
   const prevScrollHeightRef = useRef(0);
@@ -477,6 +479,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     const el = scrollRef.current;
     if (!el) return;
     atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    setShowLatest(!atBottomRef.current);
     prevScrollHeightRef.current = el.scrollHeight;
     if (el.scrollTop < 120 && hasMore && !loadingOlder && !loading) void loadOlder();
   }, [hasMore, loadingOlder, loading, loadOlder]);
@@ -863,7 +866,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   const newDay = needsTimeHeader(prev, m);
                   const divider = newDay && (
                     <p className="mb-1 mt-5 text-center text-[11px] font-medium text-muted-foreground">
-                      {formatTimeHeader(m.created_at)}
+                      <span className="rounded-full bg-background/85 px-2.5 py-1">{formatTimeHeader(m.created_at)}</span>
                     </p>
                   );
                   if (m.system_event) {
@@ -963,6 +966,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
         </div>
         <div className="relative z-10 shrink-0 border-t bg-background">
+          {showLatest && <Button type="button" variant="outline" size="sm" className="absolute -top-12 right-3 bg-background shadow-md" onClick={() => {
+            const view = scrollRef.current;
+            if (view) view.scrollTop = view.scrollHeight;
+            setShowLatest(false);
+          }}><ArrowDown /> Jump to latest</Button>}
           <TextOutbox chat={conversationId} />
           {officialUpdates ? (
             <div className="px-4 py-3 text-center">

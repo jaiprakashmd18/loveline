@@ -15,7 +15,7 @@ const nativeWidget = registerPlugin<{
   clear(): Promise<void>;
 }>("LovelineWidget");
 
-export function WidgetSharing({ chat, photos }: { chat: string; photos: Attachment[] }) {
+export function WidgetSharing({ chat, photos, partnerName }: { chat: string; photos: Attachment[]; partnerName: string }) {
   const { supabase, reportError } = useApp();
   const [incoming, setIncoming] = useState<{ note: string | null; photo_path: string | null } | null>(null);
   const [photoId, setPhotoId] = useState("");
@@ -70,10 +70,10 @@ export function WidgetSharing({ chat, photos }: { chat: string; photos: Attachme
 
   return (
     <section className="grid gap-3 rounded-3xl border bg-card p-5">
-      <h2 className="text-xl font-semibold">From your partner</h2>
-      {incoming?.note && <p className="whitespace-pre-wrap break-words">{incoming.note}</p>}
+      <h2 className="text-xl font-semibold">From {partnerName}</h2>
+      {incoming?.note && <p className="rounded-2xl bg-primary/10 p-4 whitespace-pre-wrap break-words">{incoming.note}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- private signed photo */}
-      {url && <img src={url} alt="Memory shared by your partner" className="max-h-56 w-full rounded-xl object-cover" />}
+      {url && <img src={url} alt="Memory shared by your partner" className="max-h-72 w-full rounded-2xl object-cover" />}
       {!incoming?.note && !url && <p className="text-sm text-muted-foreground">Shared notes and memories appear here.</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" aria-expanded={panel === "memory"} onClick={() => setPanel(panel === "memory" ? null : "memory")}>Add a memory</Button>

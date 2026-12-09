@@ -26,11 +26,13 @@ export function Lightbox({
   index,
   onIndexChange,
   onClose,
+  onJumpToMessage,
 }: {
   items: LightboxItem[];
   index: number | null;
   onIndexChange: (i: number) => void;
   onClose: () => void;
+  onJumpToMessage?: (id: string) => void;
 }) {
   const { supabase } = useApp();
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -100,6 +102,7 @@ export function Lightbox({
                 {index + 1} / {items.length}
               </span>
             )}
+            {onJumpToMessage && current && <button type="button" onClick={() => onJumpToMessage(current.attachment.message_id)} className="rounded-full px-2 py-2 text-xs hover:bg-white/10">Jump to message</button>}
             <button type="button" onClick={() => void download()} className="rounded-full p-2 hover:bg-white/10" aria-label="Download photo">
               <Download className="size-5" />
             </button>

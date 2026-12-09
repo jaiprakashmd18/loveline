@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ImageOff, Images } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "@/components/chat/chat-provider";
@@ -40,6 +41,7 @@ function Tile({ attachment, onOpen }: { attachment: Attachment; onOpen: () => vo
 export function MemoriesView({ conversationId }: { conversationId: string }) {
   const { supabase, access, reportError } = useApp();
   const { getConversation } = useChat();
+  const router = useRouter();
   const summary = getConversation(conversationId);
   const [photos, setPhotos] = useState<Attachment[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -157,7 +159,7 @@ export function MemoriesView({ conversationId }: { conversationId: string }) {
           )}
         </div>
       </div>
-      <Lightbox items={items} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} />
+      <Lightbox items={items} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} onJumpToMessage={id => router.push(`/chat/${conversationId}?m=${encodeURIComponent(id)}`)} />
     </>
   );
 }
