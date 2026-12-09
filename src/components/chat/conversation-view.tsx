@@ -475,6 +475,20 @@ export function ConversationView({ conversationId }: { conversationId: string })
     prevScrollHeightRef.current = el.scrollHeight;
   }, [messages, access.user_id]);
 
+  useEffect(() => {
+    const viewport = scrollRef.current;
+    if (!viewport || typeof IntersectionObserver === "undefined") return;
+    const timestamps = viewport.querySelectorAll<HTMLElement>("[data-chat-timestamp]");
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const clipsTop = entry.rootBounds !== null && entry.boundingClientRect.top < entry.rootBounds.top;
+        entry.target.toggleAttribute("data-clipped-top", clipsTop);
+      }
+    }, { root: viewport, threshold: [0, 1] });
+    timestamps.forEach(timestamp => observer.observe(timestamp));
+    return () => observer.disconnect();
+  }, [messages, showConversation]);
+
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -865,7 +879,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   const newDay = needsTimeHeader(prev, m);
                   const divider = newDay && (
                     <p className="mb-1 mt-5 text-center text-[11px] font-medium text-muted-foreground">
-                      <span className="rounded-full bg-background/85 px-2.5 py-1">{formatTimeHeader(m.created_at)}</span>
+                      <span data-chat-timestamp className="inline-block rounded-full bg-background/85 px-2.5 py-1 data-[clipped-top]:invisible">{formatTimeHeader(m.created_at)}</span>
                     </p>
                   );
                   if (m.system_event) {
