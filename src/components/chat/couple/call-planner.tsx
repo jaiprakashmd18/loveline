@@ -58,15 +58,15 @@ export function CallPlanner({ chat, partner }: { chat: string; partner: string }
   const overlapEnd = mine && theirs ? Math.min(Date.parse(mine.ends), Date.parse(theirs.ends)) : 0;
   const proposal = data?.proposal;
 
-  return <section id="call-planner" className="grid gap-3 rounded-3xl border bg-card p-5">
+  return <section id="call-planner" className="grid min-w-0 grid-cols-1 [overflow-wrap:anywhere] gap-3 rounded-3xl border bg-card p-5">
     <h2 className="text-xl font-semibold">Find a time to call</h2>
-    <form className="grid gap-3" onSubmit={e => {
+    <form className="grid min-w-0 grid-cols-1 gap-3" onSubmit={e => {
       e.preventDefault();
       void change("window", { p_start: new Date(start).toISOString(), p_end: new Date(end).toISOString(), p_zone: zone });
     }}>
       <p className="text-sm">Share when you’re free in {zone}.</p>
-      <label>From<Input type="datetime-local" required value={start} onChange={e => setStart(e.target.value)} /></label>
-      <label>Until<Input type="datetime-local" min={start} required value={end} onChange={e => setEnd(e.target.value)} /></label>
+      <label className="grid min-w-0 grid-cols-1 gap-1">From<Input type="datetime-local" required value={start} onChange={e => setStart(e.target.value)} /></label>
+      <label className="grid min-w-0 grid-cols-1 gap-1">Until<Input type="datetime-local" min={start} required value={end} onChange={e => setEnd(e.target.value)} /></label>
       <Button variant="outline" disabled={busy || !data}>Save my availability</Button>
     </form>
     {mine && <p>Your window: {time(mine.starts, zone)} – {time(mine.ends, zone)}</p>}
@@ -75,11 +75,11 @@ export function CallPlanner({ chat, partner }: { chat: string; partner: string }
     {mine && theirs && (overlapStart < overlapEnd ? <>
       <p>Both free from {time(overlapStart, zone)} to {time(overlapEnd, zone)}.</p>
       <p>For {partner}: {time(overlapStart, theirs.zone)} – {time(overlapEnd, theirs.zone)}</p>
-      {!proposal?.plan && <form className="grid gap-2" onSubmit={e => {
+      {!proposal?.plan && <form className="grid min-w-0 grid-cols-1 gap-2" onSubmit={e => {
         e.preventDefault();
         void change("suggest", { p_start: new Date(slot).toISOString(), p_id: proposal?.id ?? null });
       }}>
-        <label>Suggest a call in your time<Input type="datetime-local" required value={slot} onChange={e => setSlot(e.target.value)} /></label>
+        <label className="grid min-w-0 grid-cols-1 gap-1">Suggest a call in your time<Input type="datetime-local" required value={slot} onChange={e => setSlot(e.target.value)} /></label>
         <Button disabled={busy}>Suggest time</Button>
       </form>}
     </> : <p>Your windows don’t overlap. Try another time.</p>)}
