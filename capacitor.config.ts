@@ -24,6 +24,8 @@ const config: CapacitorConfig = {
   appendUserAgent: "GhostlineApp",
   server: {
     url: SERVER_URL,
+    // Open the inbox directly. Signed-out users are redirected to sign-in.
+    appStartPath: "/chat",
     // Shown when the website can't be reached (no internet).
     errorPath: "offline.html",
   },
