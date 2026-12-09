@@ -65,6 +65,56 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
       void supabase.removeChannel(channel);
     };
   }, [supabase, access.user_id]);
+  const sound = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    function prepare() {
+      if (!window.AudioContext) return;
+      const ctx = sound.current ??= new AudioContext();
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    }
+    window.addEventListener("pointerup", prepare);
+    window.addEventListener("keydown", prepare);
+    return () => {
+      window.removeEventListener("pointerup", prepare);
+      window.removeEventListener("keydown", prepare);
+      if (sound.current) void sound.current.close().catch(() => {});
+      sound.current = null;
+    };
+  }, []);
+
+  const incomingId = call?.phase === "incoming" ? call.id : null;
+  useEffect(() => {
+    if (!incomingId || !window.AudioContext) return;
+    const ctx = sound.current ??= new AudioContext();
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(ctx.destination);
+    const tones = [440, 480].map(frequency => {
+      const tone = ctx.createOscillator();
+      tone.frequency.value = frequency;
+      tone.connect(gain);
+      tone.start();
+      return tone;
+    });
+    function ring() {
+      if (ctx.state !== "running" || document.hidden) return;
+      const t = ctx.currentTime;
+      for (const offset of [0, 0.42]) {
+        gain.gain.setValueAtTime(0, t + offset);
+        gain.gain.linearRampToValueAtTime(0.075, t + offset + 0.03);
+        gain.gain.setValueAtTime(0.075, t + offset + 0.27);
+        gain.gain.linearRampToValueAtTime(0, t + offset + 0.3);
+      }
+    }
+    ring();
+    const timer = window.setInterval(ring, 2400);
+    return () => {
+      window.clearInterval(timer);
+      gain.disconnect();
+      tones.forEach(tone => { tone.stop(); tone.disconnect(); });
+    };
+  }, [incomingId]);
+
   const summary = call && getConversation(call.chat);
   const name = summary?.other_display_name || summary?.other_email || "your chat contact";
   const audio = call?.local?.getAudioTracks()[0];
