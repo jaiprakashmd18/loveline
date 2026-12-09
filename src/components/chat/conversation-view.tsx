@@ -35,7 +35,7 @@ import { useChat } from "@/components/chat/chat-provider";
 import { enqueue } from "../../../public/offline-outbox.js";
 import { TextOutbox } from "./text-outbox";
 import { CallBack, CallMenuItems } from "./call-provider";
-import { Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
+import { chatControlGlass, Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
 import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
 import { conversationName } from "@/components/chat/conversation-list";
@@ -110,8 +110,7 @@ import type {
   UiMessage,
 } from "@/types/app";
 
-const headerGlass = "rounded-full border border-white/20 bg-background/35 bg-linear-to-b from-white/20 via-white/5 to-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.20),0_4px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none";
-const headerControl = cn(headerGlass, "text-primary hover:bg-background/55 focus-visible:bg-background/55 [&_svg]:size-5");
+const headerControl = cn(chatControlGlass, "text-primary hover:bg-background/55 focus-visible:bg-background/55 [&_svg]:size-5");
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -604,7 +603,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className={cn(headerGlass, "flex h-11 min-w-0 flex-1 items-center gap-1.5 pl-1 pr-1.5 text-left")}
+                className={cn(chatControlGlass, "flex h-11 min-w-0 flex-1 items-center gap-1.5 pl-1 pr-1.5 text-left")}
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
@@ -990,7 +989,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             )}
           </div>
         </div>
-        <div className="relative z-10 shrink-0 border-t glass-bar">
+        <div className="relative z-10 shrink-0 bg-transparent">
           {showLatest && <Button type="button" variant="outline" size="sm" className="absolute -top-12 right-3 bg-background shadow-md" onClick={() => {
             const view = scrollRef.current;
             if (view) view.scrollTop = view.scrollHeight;
