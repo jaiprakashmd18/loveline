@@ -1,3 +1,6 @@
+import { StaffTitles } from "@/components/admin/staff-titles";
+import { requireAdmin } from "@/lib/access";
+import { isOfficialAccount } from "@/lib/official-account";
 import type { Metadata } from "next";
 import { AllowlistManager } from "@/components/admin/allowlist-manager";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -12,5 +15,9 @@ export default async function AdminUsersPage() {
     supabase.rpc("admin_list_plus_grants"),
   ]);
   if (error) return <p className="text-sm text-destructive">Could not load the allowlist.</p>;
-  return <AllowlistManager entries={(data ?? []) as AllowlistEntry[]} plusGrants={grants.error ? null : (grants.data ?? []) as string[]} />;
+  const access = await requireAdmin();
+  const entries = (data ?? []) as AllowlistEntry[];
+  return <>{isOfficialAccount(access.email) && <StaffTitles members={entries.flatMap(entry =>
+    entry.user_id ? [{ id: entry.user_id, name: entry.email }] : [])} />}
+    <AllowlistManager entries={entries} plusGrants={grants.error ? null : (grants.data ?? []) as string[]} /></>;
 }
