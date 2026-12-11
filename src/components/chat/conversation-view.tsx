@@ -1,5 +1,8 @@
 "use client";
 
+import { PersonalTones } from "@/components/settings/personal-tones";
+import * as ToneDialog from "@/components/ui/dialog";
+
 import { isOfficialAccount } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import {
@@ -225,6 +228,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     listPlans(supabase, conversationId),
   );
   const [moods, setMoods] = useState<MemberMood[]>([]);
+  const [toneOpen, setToneOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [listTab, setListTab] = useState<ListTab>("todo");
   // Unread messages in other chats, shown on the back button like iMessage.
@@ -705,6 +709,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-52">
+                    {!isGroup && summary?.other_user_id && <DropdownMenuItem onSelect={() => setToneOpen(true)}>Contact sounds</DropdownMenuItem>}
                     <DropdownMenuItem onSelect={() => setSearching(true)}>
                       <Search /> Search in chat
                     </DropdownMenuItem>
@@ -1114,6 +1119,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
       <Lightbox items={photos} index={lightboxIndex} onIndexChange={setLightboxIndex} onClose={() => setLightboxIndex(null)} />
 
+      {summary?.other_user_id && <ToneDialog.Dialog open={toneOpen} onOpenChange={setToneOpen}><ToneDialog.DialogContent aria-describedby={undefined}><ToneDialog.DialogTitle>Contact sounds</ToneDialog.DialogTitle><PersonalTones peer={summary.other_user_id} /></ToneDialog.DialogContent></ToneDialog.Dialog>}
       <AlertDialog open={locationOpen} onOpenChange={(o) => !locating && setLocationOpen(o)}>
         <AlertDialogContent>
           <AlertDialogHeader>

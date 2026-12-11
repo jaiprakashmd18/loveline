@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { LinkedDevices } from "@/components/settings/linked-devices";
 import { AppLockCard } from "@/components/app-lock/app-lock-card";
+import { PersonalTones } from "./personal-tones";
 import { NotificationPrivacy } from "@/components/settings/notification-privacy";
 import { SupportContacts } from "@/components/welcome-support";
 import { PlusCard } from "@/components/plus/plus-card";
@@ -155,6 +156,7 @@ export function SettingsView() {
             <Link href="/coach" className="w-fit py-2 text-primary underline">Open Loveline Coach</Link>
           </div>
 
+          <PersonalTones />
           <NotificationPrivacy />
 
           <AppLockCard />
