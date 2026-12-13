@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/components/app-provider";
+import { Button } from "@/components/ui/button";
+
+const statuses = ["Prefer not to say","Single","Dating someone","Taken","Engaged","Married","Situationship","Open relationship","Recently separated","It’s complicated"];
+const interests = ["Ready to mingle","Friendship","Casual dating","Something serious","Emotional support","Physical connection","Just exploring","Taking a break"];
+type Match = {id:string; name:string; status:string};
+type Contact = {other_user_id:string; other_display_name:string|null; other_email:string|null};
+export default function DiscoverPage() {
+  const {supabase,access}=useApp();
+  const router=useRouter();
+  const [status,setStatus]=useState(statuses[0]!);
+  const [tags,setTags]=useState<string[]>([]);
+  const [mode,setMode]=useState("closed");
+  const [partner,setPartner]=useState("");
+  const [contacts,setContacts]=useState<Contact[]>([]);
+  const [matches,setMatches]=useState<Match[]>([]);
+  const [ready,setReady]=useState(false);
+  const [adult,setAdult]=useState(false);
+  const [notice,setNotice]=useState("");
+  useEffect(()=>{
+    let active=true;
+    async function load(){
+      const [prefs,list,people,auth]=await Promise.all([supabase.from("discovery_preferences").select("*").eq("user_id",access.user_id).maybeSingle(),supabase.rpc("list_conversations"),supabase.rpc("discover_members"),supabase.auth.getUser()]);
+      if(!active)return;
+      if(prefs.error || list.error || people.error){setNotice("Discovery is temporarily unavailable.");return;}
+      if(prefs.data){setStatus(prefs.data.status);setTags(prefs.data.interests);setMode(prefs.data.mode);setPartner(prefs.data.partner||"");}
+      setContacts((list.data||[]).filter((c:Contact)=>c.other_user_id));
+      setAdult(auth.data.user?.app_metadata?.adult_verified===true);
+      setMatches(people.data||[]);setReady(true);
+    }
+    void load();return ()=>{active=false;};
+  },[supabase,access.user_id]);
+  return <main className="mx-auto grid w-full max-w-xl gap-4 p-4">
+    <Link href="/chat">← Inbox</Link><h1 className="text-2xl font-semibold">Discover</h1>
+    <form className="grid gap-4 rounded-3xl border bg-card p-4" onSubmit={async e=>{
+      e.preventDefault();setReady(false);
+      const {error}=await supabase.from("discovery_preferences").upsert({user_id:access.user_id,status,interests:tags,mode,partner:mode==="partner"?partner:null});
+      if(!error){const list=await supabase.rpc("discover_members");setMatches(list.data||[]);}
+      setNotice(error?"Could not save your preferences.":"Preferences saved.");setReady(true);
+    }}>
+      <label>Relationship status<select className="block w-full rounded-xl bg-input p-2" value={status} onChange={e=>setStatus(e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
+      <fieldset className="grid gap-2"><legend>Open to</legend>{interests.map(t=><label key={t}><input type="checkbox" disabled={t==="Physical connection"&&!adult} checked={tags.includes(t)} onChange={e=>setTags(e.target.checked?[...tags,t]:tags.filter(v=>v!==t))}/> {t}{t==="Physical connection"?" (verified adults only)":""}</label>)}</fieldset>
+      <label>Who can message me<select className="block w-full rounded-xl bg-input p-2" value={mode} onChange={e=>setMode(e.target.value)}><option value="closed">No new chats</option><option value="matches">People who match my interests</option><option value="partner">My partner only</option></select></label>
+      {mode==="partner"&&<label>Both partners must choose each other<select required className="block w-full bg-input p-2" value={partner} onChange={e=>setPartner(e.target.value)}><option value="">Choose an existing contact</option>{contacts.map(c=><option key={c.other_user_id} value={c.other_user_id}>{c.other_display_name||c.other_email}</option>)}</select></label>}
+      <Button disabled={!ready}>Save preferences</Button>
+    </form>
+    <p role="status">{notice}</p>
+    {matches.map(m=><article className="flex items-center justify-between gap-2 rounded-xl border p-3" key={m.id}><span>{m.name} · {m.status}</span><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice("This match is no longer available.");else router.push("/chat/"+data);}}>Chat</Button></article>)}
+  </main>;
+}

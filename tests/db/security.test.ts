@@ -1218,3 +1218,27 @@ it("reserves an invitation email only for its sender and deduplicates retries", 
   expect(await asUser(sender.id, reserve, [email])).toEqual([{ reserved: true }]);
   expect(await asUser(sender.id, reserve, [email])).toEqual([{ reserved: false }]);
 });
+
+describe("opt-in badge discovery", () => {
+  it("requires mutual discovery and enforces blocking and partner confirmation", async () => {
+    const a = (await createUser()).id;
+    const b = (await createUser()).id;
+    const c = (await createUser()).id;
+    const discover = (who: string) => asUser<{id:string}>(who, "select id from public.discover_members()");
+    const optIn = (who: string) => asUser(who, "insert into public.discovery_preferences(user_id,status,interests,mode) values ($1,'Single',array['Ready to mingle'],'matches')", [who]);
+    await optIn(a);
+    expect(await discover(a)).not.toContainEqual({id:b});
+    await optIn(b);
+    expect(await discover(a)).toContainEqual({id:b});
+    const [{id}] = await asUser<{id:string}>(a,"select public.start_discovery_chat($1) as id",[b]);
+    await send(a,id,"First message");
+    await asUser(b,"update public.discovery_preferences set mode='partner',partner=$2 where user_id=$1",[b,a]);
+    await expect(send(a,id,"Pending")).rejects.toThrow();
+    await asUser(a,"update public.discovery_preferences set mode='partner',partner=$2 where user_id=$1",[a,b]);
+    await send(b,id,"Confirmed");
+    await expect(asUser(c,"select public.start_discovery_chat($1)",[a])).rejects.toThrow();
+    await asUser(b,"insert into public.discovery_blocks(actor,peer) values ($1,$2)",[b,a]);
+    await expect(send(a,id,"Blocked")).rejects.toThrow();
+    await expect(asUser(a,"update public.discovery_preferences set interests=array['Physical connection'] where user_id=$1",[a])).rejects.toThrow();
+  });
+});

@@ -710,6 +710,19 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-52">
                     {!isGroup && summary?.other_user_id && <DropdownMenuItem onSelect={() => setToneOpen(true)}>Contact sounds</DropdownMenuItem>}
+                    {!isGroup && summary?.other_user_id && <>
+                      <DropdownMenuItem onSelect={async () => {
+                        if (!window.confirm("Block this person from messaging you?")) return;
+                        const { error } = await supabase.from("discovery_blocks").upsert({ actor: access.user_id, peer: summary.other_user_id }, { onConflict: "actor,peer", ignoreDuplicates: true });
+                        if (error) toast.error("Could not block this person."); else toast.success("Person blocked.");
+                      }}>Block person</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={async () => {
+                        const reason = window.prompt("What would you like to report?")?.trim();
+                        if (!reason) return;
+                        const { error } = await supabase.from("discovery_reports").insert({ actor: access.user_id, peer: summary.other_user_id, reason: reason.slice(0,500) });
+                        if (error) toast.error("Could not submit report."); else toast.success("Report submitted.");
+                      }}>Report person</DropdownMenuItem>
+                    </>}
                     <DropdownMenuItem onSelect={() => setSearching(true)}>
                       <Search /> Search in chat
                     </DropdownMenuItem>

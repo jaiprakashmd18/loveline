@@ -101,6 +101,7 @@ export function Sidebar() {
           </div>
         </div>
         <div className="mb-3 mt-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
+          <Link className="rounded-full border px-3 py-2" href="/discover">Discover</Link>
           <h1 className="text-[clamp(1.625rem,6vw,1.875rem)] font-semibold leading-tight tracking-tight">Inbox</h1>
           {!isOfficialAccount(access.email) && (
             <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />
