@@ -57,7 +57,7 @@ create function private.discovery_new_direct() returns trigger language plpgsql 
  declare ids uuid[]; begin
  if new.kind='direct' and not exists(select 1 from public.conversations where direct_key=new.direct_key) then
  ids:=string_to_array(new.direct_key,':')::uuid[];
- if exists(select 1 from public.discovery_preferences where user_id=any(ids) and mode in ('closed','partner')) or exists(select 1 from public.discovery_blocks where actor=any(ids) and peer=any(ids)) then raise exception 'New chats are disabled'; end if;
+ if exists(select 1 from public.discovery_preferences where user_id=any(ids) and (mode in ('closed','partner') or (mode='matches' and not private.discovery_match(ids[1],ids[2])))) or exists(select 1 from public.discovery_blocks where actor=any(ids) and peer=any(ids)) then raise exception 'New chats are disabled'; end if;
  end if; return new; end; $$;
 create trigger discovery_new_direct before insert on public.conversations for each row execute function private.discovery_new_direct();
 revoke all on function private.discovery_match(uuid,uuid), public.discover_members(),public.start_discovery_chat(uuid) from public,anon;
