@@ -1,5 +1,6 @@
 "use client";
 
+import { FOUNDER_EMAIL } from "@/lib/official-account";
 import { OfficialBadge } from "@/components/official-badge";
 import { Film, ImageIcon, Mic, MoreHorizontal, Paperclip, Pin, PinOff, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -19,7 +20,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, GroupAvatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { deleteChatForMe } from "@/lib/data/chat";
 import { displayNameOf, formatListTime } from "@/lib/format";
@@ -89,13 +89,11 @@ export function ConversationList({
   pinnedId,
   onPinChange,
   filter,
-  onNew,
 }: {
   activeId?: string;
   pinnedId?: string;
   onPinChange: (id: string | null) => void;
   filter: string;
-  onNew: () => void;
 }) {
   const { access, supabase, reportError } = useApp();
   const { conversations, loading, onlineIds, refreshSoon } = useChat();
@@ -144,25 +142,21 @@ export function ConversationList({
       )
     : [...conversations.filter(c => c.id === pinnedId), ...conversations.filter(c => c.id !== pinnedId)];
 
-  if (conversations.length === 0) {
-    return (
-      <div className="px-6 py-16 text-center">
-        <p className="font-medium">No conversations yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">Start a private conversation with another member.</p>
-        <Button className="mt-5" onClick={onNew}>
-          New conversation
-        </Button>
-      </div>
-    );
-  }
-
-  if (visible.length === 0) {
+  const showFounder = ("Loveline Founder Jai Prakash " + FOUNDER_EMAIL).toLowerCase().includes(needle);
+  if (!showFounder && visible.length === 0) {
     return <p className="px-6 py-10 text-center text-sm text-muted-foreground">No matching conversations.</p>;
   }
 
   return (
     <>
       <ul className="space-y-2 px-3 pb-4">
+        {showFounder && <li>
+          <Link href="/chat/founder" className="flex items-center gap-3 rounded-3xl border bg-card p-3">
+            <Avatar name="Loveline Founder" seed="founder" className="size-11" />
+            <div><p className="font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></p>
+            <p className="text-sm text-muted-foreground">Official updates from Jai Prakash</p></div>
+          </Link>
+        </li>}
         {visible.map((c) => (
           <ConversationRow
             key={c.id}

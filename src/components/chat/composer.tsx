@@ -32,6 +32,7 @@ export function Composer({
   disabled,
   disabledReason,
   firstMessagePrompts = false,
+  discoveryPrompt,
   attachmentsEnabled,
   allowViewOnce = false,
   editing,
@@ -47,6 +48,7 @@ export function Composer({
   disabled: boolean;
   disabledReason?: string;
   firstMessagePrompts?: boolean;
+  discoveryPrompt?: string;
   attachmentsEnabled: boolean;
   /** One-to-one chats: a single photo can be sent as view-once. */
   allowViewOnce?: boolean;
@@ -214,7 +216,7 @@ export function Composer({
         <div className="max-h-[min(30cqh,var(--chat-panel-limit))] overflow-y-auto overscroll-contain px-2">
           {firstMessagePrompts && !disabled && !body && !files.length && !editing && !replyingTo && (
             <div className="mb-2 flex flex-wrap gap-2" aria-label="Optional first messages">
-              {["Text me when you get home", "I wish you were here"].map(prompt => (
+              {(discoveryPrompt ? [discoveryPrompt] : ["Text me when you get home", "I wish you were here"]).map(prompt => (
                 <Button key={prompt} type="button" size="sm" variant="outline" onClick={() => {
                   setBody(prompt);
                   textRef.current?.focus();

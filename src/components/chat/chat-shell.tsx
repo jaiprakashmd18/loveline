@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { Button } from "@/components/ui/button";
 import { isNativeApp, nativePushAvailable, nativePushEnabled, nativePushPermission, enableNativePush } from "@/lib/native";
-import { useParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { CallProvider } from "./call-provider";
 import { Sidebar } from "@/components/chat/sidebar";
@@ -72,8 +72,7 @@ function NotificationOffer() {
  * .app-shell), so the header and message box stay on screen.
  */
 export function ChatShell({ children }: { children: React.ReactNode }) {
-  const params = useParams<{ conversationId?: string }>();
-  const inConversation = Boolean(params?.conversationId);
+  const inConversation = usePathname().startsWith("/chat/");
 
   return (
     <ChatProvider>
