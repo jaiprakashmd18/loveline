@@ -32,7 +32,7 @@ function GoogleIcon() {
 }
 
 export function LoginForm({ errorKey }: { errorKey?: string }) {
-  const [busy, setBusy] = useState<"google" | "password" | null>(null);
+  const [busy, setBusy] = useState<"google" | "password" | "passkey" | null>(null);
   const [error, setError] = useState<string | null>(errorKey ? (ERRORS[errorKey] ?? ERRORS.failed!) : null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -153,6 +153,18 @@ export function LoginForm({ errorKey }: { errorKey?: string }) {
           {busy === "password" && <Spinner />} Sign in
         </Button>
       </form>
+      <Button type="button" variant="outline" disabled={busy !== null} onClick={async () => {
+        setBusy("passkey");
+        setError(null);
+        try {
+          const result = await getSupabaseBrowserClient().auth.signInWithPasskey();
+          if (result.error) throw result.error;
+          window.location.assign("/chat");
+        } catch {
+          setError("Passkey sign-in did not finish. Try again or use your usual sign-in method.");
+          setBusy(null);
+        }
+      }}>Sign in with a passkey</Button>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">

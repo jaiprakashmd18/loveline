@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { DeviceScanner } from "@/components/auth/device-scanner";
+import { isOfficialAccount } from "@/lib/official-account";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type Device = { session_id: string; device: string; linked_at: string; current_device: boolean };
 
 export function LinkedDevices() {
-  const { supabase, reportError } = useApp();
+  const { supabase, access, reportError } = useApp();
   const [devices, setDevices] = useState<Device[]>();
+  const [passkeyStatus, setPasskeyStatus] = useState("");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string>();
   const load = useCallback(async () => {
@@ -38,6 +40,18 @@ export function LinkedDevices() {
       <DeviceScanner />
     </CardHeader>
     <CardContent className="grid gap-3">
+      {isOfficialAccount(access.email) && <div>
+        <Button variant="outline" disabled={busy !== undefined} onClick={async () => {
+          setBusy("passkey");
+          try {
+            const result = await supabase.auth.registerPasskey();
+            if (result.error) throw result.error;
+            setPasskeyStatus("Founder passkey registered.");
+          } catch (error) { reportError(error, "Could not register the founder passkey."); }
+          finally { setBusy(undefined); }
+        }}>Register founder passkey</Button>
+        <p role="status">{passkeyStatus}</p>
+      </div>}
       {failed ? <Button variant="outline" onClick={() => void load()}>Retry loading devices</Button>
         : !devices ? <p className="text-sm">Loading devices…</p>
         : !devices.length ? <p className="text-sm text-muted-foreground">No linked devices.</p>
