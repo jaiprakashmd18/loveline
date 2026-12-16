@@ -147,7 +147,7 @@ export function Sidebar() {
           {query.trim().length >= 2 ? (
             <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
           ) : (
-            <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} onNew={() => setNewOpen(true)} />
+            <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} />
           )}
         </nav>
         <Button

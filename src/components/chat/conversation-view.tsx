@@ -30,6 +30,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { chatStarter } from "@/lib/discovery";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1023,6 +1024,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
             disabled={loading || otherInactive}
             disabledReason={otherInactive ? `${title} no longer has access, so you can't send new messages.` : undefined}
             attachmentsEnabled={settings?.attachments_enabled ?? false}
+            discoveryPrompt={chatStarter(access.user_id, conversationId)}
             firstMessagePrompts={Boolean(summary) && !isGroup && !hasMore && !error && !messages.some(message => !message.system_event)}
             allowViewOnce={!isGroup}
             editing={editing}
