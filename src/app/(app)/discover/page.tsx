@@ -26,6 +26,7 @@ export default function DiscoverPage() {
   const [partner,setPartner]=useState("");
   const [contacts,setContacts]=useState<Contact[]>([]);
   const [details,setDetails]=useState<DiscoveryDetails>({matches: [], partner: null, mutual: false});
+  const [editing, setEditing] = useState(false);
   const [ready,setReady]=useState(false);
   const [adult,setAdult]=useState(false);
   const [notice,setNotice]=useState("");
@@ -35,6 +36,7 @@ export default function DiscoverPage() {
       const [prefs,list,auth]=await Promise.all([supabase.from("discovery_preferences").select("*").eq("user_id",access.user_id).maybeSingle(),supabase.rpc("list_conversations"),supabase.auth.getUser()]);
       if(!active)return;
       if(prefs.error || list.error){setNotice("Discovery is temporarily unavailable.");return;}
+      setEditing(!prefs.data);
       if(prefs.data){setStatus(prefs.data.status);setTags(prefs.data.interests);setMode(prefs.data.mode);setPartner(prefs.data.partner||"");}
       setContacts((list.data||[]).filter((c:Contact)=>c.other_user_id));
       setAdult(auth.data.user?.app_metadata?.adult_verified===true);
@@ -66,10 +68,12 @@ export default function DiscoverPage() {
   }, [revision, access.user_id]);
   return <main className="mx-auto grid w-full max-w-xl gap-4 p-4">
     <Link href="/chat">← Inbox</Link><h1 className="text-2xl font-semibold">Discover</h1>
-    <form className="grid gap-4 rounded-3xl border bg-card p-4" onSubmit={async e=>{
+    {details.matches.map(m=><article className="grid gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{usernameFor(m.id)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Start chat</Button></article>)}
+    <Button variant="outline" disabled={!ready} aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? "Hide preferences" : "Edit preferences"}</Button>
+    {editing && <form className="grid gap-4 rounded-3xl border bg-card p-4" onSubmit={async e=>{
       e.preventDefault();setReady(false);
       const {error}=await supabase.from("discovery_preferences").upsert({user_id:access.user_id,status,interests:tags,mode,partner:mode==="partner"?partner:null});
-      if(!error){setDetails({matches: [], partner: null, mutual: false});setRevision(value => value + 1);}
+      if(!error){setEditing(false);setDetails({matches: [], partner: null, mutual: false});setRevision(value => value + 1);}
       setNotice(error?"Could not save your preferences.":"Preferences saved.");setReady(true);
     }}>
       <label>Relationship status<select className="block w-full rounded-xl bg-input p-2" value={status} onChange={e=>setStatus(e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
@@ -78,8 +82,8 @@ export default function DiscoverPage() {
       {mode==="partner"&&<label>Both partners must choose each other<select required className="block w-full bg-input p-2" value={partner} onChange={e=>setPartner(e.target.value)}><option value="">Choose an existing contact</option>{contacts.map(c=><option key={c.other_user_id} value={c.other_user_id}>{c.other_display_name||c.other_email}</option>)}</select></label>}
       {mode === "partner" && partner && details.partner === partner && <p role="status">{details.mutual ? "Partner-only chat is on." : "Waiting for your partner to choose you."}</p>}
       <Button disabled={!ready}>Save preferences</Button>
-    </form>
+    </form>}
     <p role="status">{notice}</p>
-    {details.matches.map(m=><article className="flex items-center justify-between gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{usernameFor(m.id)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Chat</Button></article>)}
+
   </main>;
 }
