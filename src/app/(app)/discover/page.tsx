@@ -1,5 +1,7 @@
 "use client";
 
+import { usernameFor } from "@/lib/username";
+
 import { rememberStarter, type DiscoveryDetails } from "@/lib/discovery";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -78,6 +80,6 @@ export default function DiscoverPage() {
       <Button disabled={!ready}>Save preferences</Button>
     </form>
     <p role="status">{notice}</p>
-    {details.matches.map(m=><article className="flex items-center justify-between gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Chat</Button></article>)}
+    {details.matches.map(m=><article className="flex items-center justify-between gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{usernameFor(m.id)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Chat</Button></article>)}
   </main>;
 }

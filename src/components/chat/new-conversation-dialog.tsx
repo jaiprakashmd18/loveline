@@ -1,5 +1,7 @@
 "use client";
 
+import { usernameFor } from "@/lib/username";
+
 import { OfficialBadge } from "@/components/official-badge";
 import { ArrowLeft, Check, Copy, Mail, Share2, UserPlus, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -199,7 +201,7 @@ function PeoplePicker({
   }
 
   const needle = filter.trim().toLowerCase();
-  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email}`.toLowerCase().includes(needle));
+  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email} ${usernameFor(p.id)}`.toLowerCase().includes(needle));
 
   return (
     <>
@@ -307,7 +309,7 @@ function PeoplePicker({
                     <Avatar name={name} seed={p.id} path={p.avatar_path} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{name}<OfficialBadge email={p.email} /></span>
-                      <span className="block truncate text-xs text-muted-foreground">{p.email}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{usernameFor(p.id)}</span>
                     </span>
                     {pending === p.id && <Spinner />}
                     {mode === "group" && (
