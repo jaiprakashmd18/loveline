@@ -200,11 +200,24 @@ function PeoplePicker({
     }
   }
 
+  const [profile, setProfile] = useState<DirectoryEntry | null>(null);
   const needle = filter.trim().toLowerCase();
-  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email} ${usernameFor(p.id)}`.toLowerCase().includes(needle));
+  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email} ${usernameFor(p.id)}`.toLowerCase().includes(needle))
+    .sort((a, b) => Number(usernameFor(b.id) === needle) - Number(usernameFor(a.id) === needle));
 
   return (
     <>
+      <Dialog open={Boolean(profile)} onOpenChange={open => { if (!open) setProfile(null); }}>
+        {profile && <DialogContent className="glass-panel max-w-sm rounded-3xl">
+          <Avatar name={displayNameOf(profile.display_name,profile.email)} seed={profile.id} path={profile.avatar_path} className="size-16" />
+          <DialogTitle className="break-words">{displayNameOf(profile.display_name,profile.email)}</DialogTitle>
+          <DialogDescription className="select-all break-all">{usernameFor(profile.id)}</DialogDescription>
+          <Button type="button" onClick={async () => {
+            try { await navigator.clipboard.writeText(usernameFor(profile.id)); toast.success("Username copied"); }
+            catch { toast.error("Select the username above to copy it."); }
+          }}>Copy username</Button>
+        </DialogContent>}
+      </Dialog>
       {mode === "group" && (
         <div className="grid gap-2">
           <Label htmlFor="group-name">Group name</Label>
@@ -220,7 +233,7 @@ function PeoplePicker({
       )}
       <Input
         aria-label="Filter contacts"
-        placeholder="Search by name or email"
+        placeholder="Search by name or @username"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
         autoFocus={mode === "chat"}
@@ -289,7 +302,8 @@ function PeoplePicker({
               const name = displayNameOf(p.display_name, p.email);
               const checked = selected.has(p.id);
               return (
-                <li key={p.id}>
+                <li key={p.id} className="flex items-center gap-1">
+                  <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full" aria-label={`View profile of ${name}`} onClick={() => setProfile(p)}><Avatar name={name} seed={p.id} path={p.avatar_path} /></button>
                   <button
                     type="button"
                     disabled={pending !== null}
@@ -306,7 +320,7 @@ function PeoplePicker({
                     }}
                     className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-accent disabled:opacity-60"
                   >
-                    <Avatar name={name} seed={p.id} path={p.avatar_path} />
+
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{name}<OfficialBadge email={p.email} /></span>
                       <span className="block truncate text-xs text-muted-foreground">{usernameFor(p.id)}</span>
