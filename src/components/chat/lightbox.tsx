@@ -89,21 +89,21 @@ export function Lightbox({
           }}
           aria-describedby={undefined}
         >
-          <div className="flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
-            <DialogPrimitive.Close className="rounded-full p-2 hover:bg-white/10" aria-label="Close">
+          <div className="flex min-w-0 items-center gap-1.5 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+            <DialogPrimitive.Close className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Close">
               <X className="size-5" />
             </DialogPrimitive.Close>
             <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-sm">
-              {current?.caption}
+              {current?.caption || "Photo"}
               {current && <span className="block text-xs text-white/60">{formatDateTime(current.createdAt)}</span>}
             </DialogPrimitive.Title>
             {items.length > 1 && index !== null && (
-              <span className="text-xs text-white/70">
+              <span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-xs tabular-nums text-white/80">
                 {index + 1} / {items.length}
               </span>
             )}
-            {onJumpToMessage && current && <button type="button" onClick={() => onJumpToMessage(current.attachment.message_id)} className="rounded-full px-2 py-2 text-xs hover:bg-white/10">Jump to message</button>}
-            <button type="button" onClick={() => void download()} className="rounded-full p-2 hover:bg-white/10" aria-label="Download photo">
+            {onJumpToMessage && current && <button type="button" onClick={() => onJumpToMessage(current.attachment.message_id)} className="hidden min-h-11 shrink-0 rounded-full px-3 py-2 text-xs hover:bg-white/10 sm:inline-flex sm:items-center">Jump to message</button>}
+            <button type="button" onClick={() => void download()} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Download photo">
               <Download className="size-5" />
             </button>
           </div>
@@ -161,9 +161,10 @@ export function Lightbox({
               </button>
             )}
           </div>
-          <p className="pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 text-center text-xs text-white/50">
-            Double-tap to zoom · swipe to browse
-          </p>
+          <div className="grid justify-items-center gap-1 bg-black/40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+            {onJumpToMessage && current && <button type="button" onClick={() => onJumpToMessage(current.attachment.message_id)} className="min-h-11 rounded-full bg-white/10 px-4 text-xs font-semibold sm:hidden">Jump to message</button>}
+            <p className="text-center text-xs text-white/60">Tap to zoom on mobile · double-click on desktop · swipe to browse</p>
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

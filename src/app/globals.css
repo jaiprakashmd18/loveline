@@ -387,3 +387,37 @@ html:not(.dark) .chat-theme-doomsday {
 @media (prefers-reduced-motion: reduce) {
   .seasonal-snow { display: none; }
 }
+
+/* Refined Loveline surfaces, without replacing the seasonal Doomsday palette. */
+.loveline-inbox, .loveline-page { background-image: radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 48%); }
+.loveline-filter, .loveline-dock-item, .loveline-chat-row { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.loveline-filter[aria-pressed="true"] { color: var(--primary); background: var(--card); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+.loveline-filter:not([aria-pressed="true"]) { color: var(--muted-foreground); }
+.loveline-filter:hover, .loveline-dock-item:hover { background-color: var(--accent); }
+.loveline-dock { box-shadow: 0 5px 24px rgb(0 0 0 / 0.16); }
+.loveline-chat-row { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.loveline-chat-row:active { background-color: var(--accent); }
+.loveline-date-chip { color: var(--foreground); background-color: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); backdrop-filter: blur(12px); }
+.chat-theme-midnight-rose, .chat-theme-moonlight, .chat-theme-ember, .chat-theme-doomsday {
+  --card: color-mix(in oklab, var(--background) 82%, var(--primary));
+  --card-foreground: var(--foreground);
+  --popover: color-mix(in oklab, var(--background) 87%, var(--primary));
+  --popover-foreground: var(--foreground);
+  --border: color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --input: color-mix(in oklab, var(--background) 88%, var(--primary));
+  --ring: var(--primary);
+  --primary-foreground: #170f1b;
+  --accent: color-mix(in oklab, var(--background) 78%, var(--primary));
+  --accent-foreground: var(--foreground);
+  --glass: color-mix(in oklab, var(--background) 76%, transparent);
+  --glass-strong: color-mix(in oklab, var(--background) 92%, transparent);
+  --glass-border: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+html:not(.dark) .chat-theme-doomsday { --primary-foreground: #f8fbf5; }
+.loveline-call-sheet { background-image: radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 55%); }
+@media (prefers-reduced-transparency: reduce) { .loveline-date-chip { background: var(--background); backdrop-filter: none; } }
+@media (max-height: 500px) { .loveline-dock-item { min-height: 40px; padding-block: 3px; } }
+
+/* Search stays usable when the on-screen keyboard takes most of the viewport. */
+html[data-keyboard="open"] .loveline-dock { display: none; }
+@media (max-height: 500px) { .loveline-inbox header { padding-top: 0.5rem; padding-bottom: 0.5rem; } }

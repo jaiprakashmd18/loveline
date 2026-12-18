@@ -36,7 +36,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 export function SearchResults({ query, onNavigate }: { query: string; onNavigate: () => void }) {
   const { supabase, access, reportError } = useApp();
   const { conversations } = useChat();
-  const [state, setState] = useState<{ query: string; results: SearchResult[] } | null>(null);
+  const [state, setState] = useState<{ query: string; results: SearchResult[]; failed?: boolean } | null>(null);
   const results = state?.query === query ? state.results : null;
 
   useEffect(() => {
@@ -45,8 +45,10 @@ export function SearchResults({ query, onNavigate }: { query: string; onNavigate
       searchMessages(supabase, query)
         .then((rows) => !cancelled && setState({ query, results: rows }))
         .catch((err) => {
-          if (!cancelled) setState({ query, results: [] });
-          reportError(err, "Search failed.");
+          if (!cancelled) {
+            setState({ query, results: [], failed: true });
+            reportError(err, "Search failed.");
+          }
         });
     }, 300);
     return () => {
@@ -57,11 +59,11 @@ export function SearchResults({ query, onNavigate }: { query: string; onNavigate
 
   const needle = query.toLowerCase();
   const people = conversations.filter((c) =>
-    `${c.title ?? ""} ${c.other_display_name ?? ""} ${c.other_email ?? ""}`.toLowerCase().includes(needle),
+    `${conversationName(c)} ${c.other_display_name ?? ""} ${c.other_email ?? ""}`.toLowerCase().includes(needle),
   );
 
   return (
-    <div className="px-2 pb-4" aria-live="polite">
+    <div className="px-3 pb-4" aria-live="polite">
       {people.length > 0 && (
         <section className="mb-3">
           <h2 className="px-2 pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Conversations</h2>
@@ -71,7 +73,7 @@ export function SearchResults({ query, onNavigate }: { query: string; onNavigate
                 <Link
                   href={`/chat/${c.id}`}
                   onClick={onNavigate}
-                  className="block rounded-xl px-2 py-2 hover:bg-accent/60"
+                  className="mb-2 block rounded-2xl border border-border/50 bg-card px-3 py-3 hover:bg-accent/60"
                 >
                   {conversationName(c)}
                 </Link>
@@ -86,6 +88,8 @@ export function SearchResults({ query, onNavigate }: { query: string; onNavigate
           <div className="flex justify-center py-6">
             <Spinner label="Searching" />
           </div>
+        ) : state?.failed ? (
+          <p role="alert" className="px-2 py-4 text-sm text-muted-foreground">Search is temporarily unavailable. Try changing your query or reconnecting.</p>
         ) : results.length === 0 ? (
           <p className="px-2 py-4 text-sm text-muted-foreground">No messages found.</p>
         ) : (
@@ -103,7 +107,7 @@ export function SearchResults({ query, onNavigate }: { query: string; onNavigate
                   <Link
                     href={`/chat/${r.conversation_id}?m=${r.message_id}`}
                     onClick={onNavigate}
-                    className="block rounded-xl px-2 py-2 hover:bg-accent/60"
+                    className="mb-2 block rounded-2xl border border-border/50 bg-card px-3 py-3 hover:bg-accent/60"
                   >
                     <span className="flex items-baseline gap-2">
                       <span className="flex-1 truncate text-sm font-medium">
