@@ -1,5 +1,6 @@
 import { OutboxDelivery } from "@/components/chat/text-outbox";
 import { ServiceAnnouncements } from "@/components/service-announcements";
+import { UsernameEditor } from "@/components/settings/username-editor";
 import { ChooseName } from "@/components/auth/choose-name";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
@@ -31,8 +32,8 @@ export default async function ProtectedLayout({ children }: { children: React.Re
       process.env.RAZORPAY_KEY_SECRET),
   };
   return (
-    <AppProvider access={access} settings={settings} plusPayment={plusPayment}>
-      <AppLockGate initiallyLocked={lockCookie}><OutboxDelivery /><ServiceAnnouncements />{profile.name_confirmed !== false ? children : <ChooseName />}</AppLockGate>
+    <AppProvider access={{ ...access, username: profile.username, username_changed_at: profile.username_changed_at }} settings={settings} plusPayment={plusPayment}>
+      <AppLockGate initiallyLocked={lockCookie}><OutboxDelivery /><ServiceAnnouncements />{profile.name_confirmed === false ? <ChooseName /> : profile.username === null ? <main className="grid min-h-dvh place-items-center p-5"><div className="grid w-full max-w-sm gap-4 rounded-3xl border bg-card p-6"><h1 className="text-2xl font-semibold">Make Loveline yours</h1><UsernameEditor onboarding /></div></main> : children}</AppLockGate>
     </AppProvider>
   );
 }
