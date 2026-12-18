@@ -28,11 +28,15 @@ export async function GET() {
       const peers = await getSupabaseServiceClient().from("discovery_preferences").select("user_id,status,interests")
         .in("user_id", members.map(peer => peer.id)).eq("mode", "matches");
       if (peers.error) return new Response(null, { status: 503, headers });
+      const handles = await getSupabaseServiceClient().from("profiles").select("id,username")
+        .in("id", members.map(peer => peer.id));
+      if (handles.error && handles.error.code !== "42703") return new Response(null, { status: 503, headers });
+      const usernames = new Map((handles.data ?? []).map(row => [row.id, row.username]));
       for (const peer of members) {
         const prefs = peers.data.find(row => row.user_id === peer.id);
         if (!prefs || prefs.interests.includes("Taking a break")) continue;
         const shared = sharedInterests(mine.interests, prefs.interests, mine.status === "Single" && prefs.status === "Single");
-        if (shared.length) result.matches.push({ ...peer, shared });
+        if (shared.length) result.matches.push({ ...peer, shared, username: usernames.get(peer.id) ?? null });
       }
     }
   }
