@@ -2,13 +2,14 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { chosenTone, playTone } from "@/lib/personal-tones";
-import { Phone, Video } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { useChat } from "./chat-provider";
 import { DirectCall, type Call, type CallMode, type Signal } from "@/lib/direct-call";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 const Context = createContext<((chat: string, peer: string, mode: CallMode) => void) | null>(null);
@@ -22,7 +23,7 @@ function Media({ stream, local, video }: { stream: MediaStream; local?: boolean;
     return () => { element.srcObject = null; };
   }, [stream]);
   return <video ref={ref} playsInline autoPlay muted={local} controls={!local} aria-label={local ? "Your preview" : "Other participant"}
-    className={video ? "max-h-[32dvh] w-full rounded-xl bg-black" : "h-12 w-full"} />;
+    className={video ? "max-h-[32dvh] w-full rounded-2xl bg-black object-contain" : "h-12 w-full"} />;
 }
 
 export function CallProvider({ children }: { children: React.ReactNode }) {
@@ -112,16 +113,19 @@ export function CallProvider({ children }: { children: React.ReactNode }) {
   return <Context.Provider value={ready && !call ? (chat, peer, mode) => { void controller.current?.start(chat, peer, mode); } : null}>
     {children}
     <Dialog open={!!call} onOpenChange={open => { if (!open) controller.current?.end(); }}>
-      {call && <DialogContent>
-        <DialogTitle>{call.mode === "video" ? "Video" : "Voice"} call with {name}</DialogTitle>
-        <DialogDescription aria-live="polite">{{ incoming: "Incoming call", ringing: "Calling…", connecting: "Connecting…", connected: "Connected" }[call.phase]}</DialogDescription>
+      {call && <DialogContent className="loveline-call-sheet max-w-md gap-4 rounded-[2rem] p-5">
+        <div className="grid justify-items-center gap-2 pt-4 text-center">
+          <Avatar name={name} seed={call.peer} path={summary?.other_avatar_path} className="size-20 ring-4 ring-primary/15" />
+          <DialogTitle className="max-w-full break-words text-2xl tracking-tight">{name}</DialogTitle>
+          <DialogDescription aria-live="polite" className="font-medium text-primary">{call.mode === "video" ? "Video call" : "Voice call"} · {{ incoming: "Incoming call", ringing: "Calling…", connecting: "Connecting…", connected: "Connected" }[call.phase]}</DialogDescription>
+        </div>
         {call.remote && <Media stream={call.remote} video={call.mode === "video"} />}
         {camera && call.local && <Media stream={call.local} local video />}
-        <div className="flex flex-wrap gap-2">
-          {call.phase === "incoming" && <Button onClick={() => void controller.current?.accept()}>Answer</Button>}
-          {audio && <Button variant="outline" onClick={() => controller.current?.toggle("audio")}>{audio.enabled ? "Mute" : "Unmute"}</Button>}
-          {camera && <Button variant="outline" onClick={() => controller.current?.toggle("video")}>{camera.enabled ? "Camera off" : "Camera on"}</Button>}
-          <Button variant="destructive" onClick={() => controller.current?.end()}>{call.phase === "incoming" ? "Decline" : "End call"}</Button>
+        <div className="grid grid-cols-2 gap-2">
+          {call.phase === "incoming" && <Button className="h-12" onClick={() => void controller.current?.accept()}><Phone /> Answer</Button>}
+          {audio && <Button className="h-12" variant="outline" onClick={() => controller.current?.toggle("audio")}>{audio.enabled ? <MicOff /> : <Mic />}{audio.enabled ? "Mute" : "Unmute"}</Button>}
+          {camera && <Button className="h-12" variant="outline" onClick={() => controller.current?.toggle("video")}>{camera.enabled ? <VideoOff /> : <Video />}{camera.enabled ? "Camera off" : "Camera on"}</Button>}
+          <Button className={call.phase === "incoming" ? "h-12" : "col-span-2 h-12"} variant="destructive" onClick={() => controller.current?.end()}><PhoneOff />{call.phase === "incoming" ? "Decline" : "End call"}</Button>
         </div>
       </DialogContent>}
     </Dialog>

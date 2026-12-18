@@ -95,13 +95,13 @@ export function SettingsView() {
   return (
     <main
       id="main"
-      className="min-h-dvh bg-grouped"
+      className="loveline-page min-h-dvh bg-grouped"
     >
       <div className="mx-auto w-full max-w-2xl px-3 sm:px-5 pb-[max(4rem,calc(env(safe-area-inset-bottom)+2rem))] pt-[max(0.5rem,env(safe-area-inset-top))]">
         <Link href="/chat" className="-ml-2 flex h-11 w-fit items-center text-[17px] text-primary">
           <ChevronLeft className="size-7" strokeWidth={2.25} aria-hidden /> Messages
         </Link>
-        <h1 className="mt-1 text-[34px] font-bold tracking-[-0.02em]">Settings</h1>
+        <h1 className="mt-3 text-[clamp(2rem,7vw,2.5rem)] font-semibold tracking-[-0.045em]">Settings</h1>
 
         <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-5">
           <Card>

@@ -26,6 +26,7 @@ import { displayNameOf, formatListTime } from "@/lib/format";
 import { parseLocation } from "@/lib/location";
 import { describeSystemEvent } from "@/lib/system-events";
 import { cn } from "@/lib/utils";
+import { filterInbox, type InboxFilter } from "@/lib/inbox";
 import type { ConversationSummary } from "@/types/app";
 
 /** The name shown for a conversation in lists and search. */
@@ -89,11 +90,13 @@ export function ConversationList({
   pinnedId,
   onPinChange,
   filter,
+  inboxFilter = "all",
 }: {
   activeId?: string;
   pinnedId?: string;
   onPinChange: (id: string | null) => void;
   filter: string;
+  inboxFilter?: InboxFilter;
 }) {
   const { access, supabase, reportError } = useApp();
   const { conversations, loading, onlineIds, refreshSoon } = useChat();
@@ -121,9 +124,9 @@ export function ConversationList({
 
   if (loading) {
     return (
-      <ul aria-busy="true" className="space-y-1 px-2">
+      <ul aria-busy="true" className="space-y-2 px-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <li key={i} className="flex items-center gap-3 rounded-xl px-2 py-3">
+          <li key={i} className="flex min-h-[76px] items-center gap-3 rounded-2xl border bg-card/60 p-3">
             <Skeleton className="size-11 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-3.5 w-2/5" />
@@ -140,21 +143,21 @@ export function ConversationList({
     ? conversations.filter((c) =>
         `${conversationName(c)} ${c.other_display_name ?? ""} ${c.other_email ?? ""}`.toLowerCase().includes(needle),
       )
-    : [...conversations.filter(c => c.id === pinnedId), ...conversations.filter(c => c.id !== pinnedId)];
+    : filterInbox(conversations, inboxFilter, pinnedId);
 
-  const showFounder = ("Loveline Founder Jai Prakash " + FOUNDER_EMAIL).toLowerCase().includes(needle);
+  const showFounder = inboxFilter === "all" && ("Loveline Founder Jai Prakash " + FOUNDER_EMAIL).toLowerCase().includes(needle);
   if (!showFounder && visible.length === 0) {
-    return <p className="px-6 py-10 text-center text-sm text-muted-foreground">No matching conversations.</p>;
+    return <div className="mx-3 grid gap-2 rounded-2xl border border-dashed p-6 text-center"><p className="font-semibold">{inboxFilter === "unread" ? "You’re all caught up" : inboxFilter === "pinned" ? "No pinned chat" : "No matching conversations"}</p><p className="text-sm text-muted-foreground">{inboxFilter === "pinned" ? "Swipe left on a chat and choose Pin." : inboxFilter === "unread" ? "New unread conversations will appear here." : "Try another search."}</p></div>;
   }
 
   return (
     <>
       <ul className="space-y-2 px-3 pb-4">
         {showFounder && <li>
-          <Link href="/chat/founder" className="flex items-center gap-3 rounded-3xl border bg-card p-3">
+          <Link href="/chat/founder" className="loveline-chat-row flex min-h-[76px] items-center gap-3 rounded-[1.25rem] border border-primary/20 bg-primary/5 p-3">
             <Avatar name="Loveline Founder" seed="founder" className="size-11" />
-            <div><p className="font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></p>
-            <p className="text-sm text-muted-foreground">Official updates from Jai Prakash</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></p>
+            <p className="truncate text-xs text-muted-foreground">Official updates from Jai Prakash</p></div>
           </Link>
         </li>}
         {visible.map((c) => (
@@ -255,7 +258,7 @@ function ConversationRow({
   }
 
   return (
-    <li className="group/row relative overflow-hidden rounded-[1.75rem]">
+    <li className="group/row relative overflow-hidden rounded-[1.25rem]">
       {/* Swipe actions sit behind the conversation link. */}
       <div
         className={cn("absolute inset-y-0 right-0 flex items-stretch gap-2 pr-2", offset === 0 && "invisible")}
@@ -295,22 +298,19 @@ function ConversationRow({
         onTouchCancel={resetSwipe}
         style={{ transform: `translateX(${offset}px)`, transition: drag === null ? "transform 0.2s ease" : "none" }}
         className={cn(
-          "relative z-10 flex touch-pan-y items-center gap-2 rounded-[1.75rem] glass min-h-[4.5rem] py-2.5 pl-2 pr-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-12 pointer-fine:hover:bg-accent",
-          active && "border-primary/40 bg-accent pointer-fine:hover:bg-accent",
+          "loveline-chat-row relative z-10 flex touch-pan-y items-center gap-3 rounded-[1.25rem] border border-border/60 bg-card min-h-[76px] p-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-10 pointer-fine:hover:bg-accent",
+          active && "border-primary/50 bg-primary/10 pointer-fine:hover:bg-accent", unread && "border-primary/25",
         )}
       >
-        <span className="grid w-3 shrink-0 place-items-center" aria-hidden>
-          {unread && <span className="size-2.5 rounded-full bg-primary" />}
-        </span>
         <span className="relative shrink-0">
           {c.kind === "group" ? (
-            <GroupAvatar path={c.avatar_path} name={name} className="size-11" />
+            <GroupAvatar path={c.avatar_path} name={name} className="size-12" />
           ) : (
             <Avatar
               name={name}
               seed={c.other_user_id}
               path={c.other_avatar_path}
-              className={cn("size-11", !c.other_is_active && "opacity-50")}
+              className={cn("size-12", !c.other_is_active && "opacity-50")}
             />
           )}
           {online && (
@@ -319,9 +319,9 @@ function ConversationRow({
             </span>
           )}
         </span>
-        <div className="min-w-0 flex-1 py-0.5 pl-1">
+        <div className="min-w-0 flex-1 py-0.5">
           <div className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate text-base font-semibold tracking-[-0.01em]">{name}{c.kind === "direct" && <OfficialBadge email={c.other_email} />}</span>
+            <span className={cn("min-w-0 flex-1 truncate text-[15px] tracking-tight", unread ? "font-bold" : "font-semibold")}>{name}{c.kind === "direct" && <OfficialBadge email={c.other_email} />}</span>
             {pinned && <Pin className="size-3 shrink-0 self-center text-primary" aria-label="Pinned" />}
             {c.last_message_created_at && (
               <time dateTime={c.last_message_created_at} className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -329,10 +329,12 @@ function ConversationRow({
               </time>
             )}
           </div>
-          <p className={cn("line-clamp-2 text-[15px] leading-5", unread ? "text-foreground" : "text-muted-foreground")}>
-            {preview(c, myId)}
-          </p>
-          {unread && <span className="sr-only">Unread messages: {c.unread_count > 99 ? "99+" : c.unread_count}</span>}
+          <div className="mt-1 flex items-center gap-2">
+            <p className={cn("min-w-0 flex-1 truncate text-sm leading-5", unread ? "text-foreground" : "text-muted-foreground")}>
+              {preview(c, myId)}
+            </p>
+            {unread && <span aria-label={`${c.unread_count} unread messages`} className="grid min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold leading-5 text-primary-foreground">{c.unread_count > 99 ? "99+" : c.unread_count}</span>}
+          </div>
         </div>
       </Link>
 
