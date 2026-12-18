@@ -60,20 +60,20 @@ grant execute on function public.username_available(text) to authenticated;
 -- Preserve the old contact RPC and all restrictions; only enrich its existing rows.
 create function private.directory_with_usernames()
 returns table(id uuid, display_name text, email text, avatar_path text, username text)
-language plpgsql stable security definer set search_path = '' as $
+language plpgsql stable security definer set search_path = '' as $$
 begin
   perform private.require_active_user();
   return query select d.id, d.display_name, d.email, d.avatar_path, p.username
   from public.list_directory() d left join public.profiles p on p.id=d.id;
 end;
-$;
+$$;
 revoke all on function private.directory_with_usernames() from public, anon;
 grant execute on function private.directory_with_usernames() to authenticated;
 create function public.list_directory_with_usernames()
 returns table(id uuid, display_name text, email text, avatar_path text, username text)
-language sql stable security invoker set search_path = '' as $
+language sql stable security invoker set search_path = '' as $$
   select * from private.directory_with_usernames();
-$;
+$$;
 revoke all on function public.list_directory_with_usernames() from public, anon;
 grant execute on function public.list_directory_with_usernames() to authenticated;
 commit;
