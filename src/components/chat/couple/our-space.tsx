@@ -160,7 +160,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
   });
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-grouped px-3 pb-safe pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
+    <div className="loveline-page min-h-0 flex-1 overflow-y-auto bg-grouped px-3 pb-safe pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
       <div className="mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-4 sm:gap-5">
         <Button asChild variant="ghost" className="w-fit"><Link href={chatHref}><ArrowLeft /> Back to chat</Link></Button>
         {!allowed ? <p>{loading ? "Loading conversation…" : "Our Space is available in one-to-one chats."}</p> : (
@@ -171,9 +171,8 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
               <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#170811] via-[#170811]/75 to-[#170811]/15" aria-hidden />
               <Heart className="mb-4 size-7 fill-rose-300 text-rose-300" aria-hidden />
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Our Space</h1>
-              <p className="mt-2">{conversationName(conversation)}</p>
-              {together && <p className="mt-2 text-rose-200">{daysTogether(together.on_date, now)} days together</p>}
-              {anniversary && <p className="text-rose-200">Anniversary in {anniversary.daysUntil} days</p>}
+              <p className="mt-2 break-words text-lg text-rose-100">{conversationName(conversation)}</p>
+              {together && <div className="mt-5 grid grid-cols-2 gap-2"><div className="min-w-0 rounded-2xl border border-white/15 bg-black/20 p-3 backdrop-blur-sm"><p className="text-2xl font-semibold tabular-nums">{daysTogether(together.on_date, now)}</p><p className="text-xs text-rose-100">Days together</p></div>{anniversary && <div className="min-w-0 rounded-2xl border border-white/15 bg-black/20 p-3 backdrop-blur-sm"><p className="text-2xl font-semibold tabular-nums">{anniversary.daysUntil}</p><p className="text-xs text-rose-100">Days to anniversary</p></div>}</div>}
 
             </header>
             {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && <CallPlanner key={conversationId} chat={conversationId} partner={conversationName(conversation)} />}

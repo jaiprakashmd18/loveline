@@ -66,9 +66,9 @@ export default function DiscoverPage() {
     document.addEventListener("visibilitychange", onVisible);
     return () => { current = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [revision, access.user_id]);
-  return <main className="mx-auto grid w-full max-w-xl gap-4 p-4">
-    <Link href="/chat">← Inbox</Link><h1 className="text-2xl font-semibold">Discover</h1>
-    {details.matches.map(m=><article className="grid gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{displayUsername(m.id, m.username)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Start chat</Button></article>)}
+  return <main className="loveline-page mx-auto grid min-h-dvh w-full min-w-0 max-w-xl content-start gap-4 px-4 pb-safe pt-[max(1rem,env(safe-area-inset-top))]">
+    <Button asChild variant="ghost" className="w-fit"><Link href="/chat">← Inbox</Link></Button><h1 className="text-4xl font-semibold tracking-[-0.045em]">Discover</h1>
+    {details.matches.map(m=><article className="grid min-w-0 gap-3 rounded-[1.5rem] border bg-card p-4 shadow-sm" key={m.id}><div><p className="break-words text-lg font-semibold">{m.name}</p><p className="mt-1 text-sm font-medium text-primary">{m.status}</p><p className="break-all text-xs text-muted-foreground">{displayUsername(m.id, m.username)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Start chat</Button></article>)}
     <Button variant="outline" disabled={!ready} aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? "Hide preferences" : "Edit preferences"}</Button>
     {editing && <form className="grid gap-4 rounded-3xl border bg-card p-4" onSubmit={async e=>{
       e.preventDefault();setReady(false);

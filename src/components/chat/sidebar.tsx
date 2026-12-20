@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Inbox, MessageCircle, Search, Shield, Plus, WifiOff, X } from "lucide-react";
+import { Compass, Heart, Inbox, MessageCircle, Search, Shield, Plus, WifiOff, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,12 +21,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePendingRequests } from "@/hooks/use-pending-requests";
 import { APP_NAME } from "@/lib/env";
+import type { InboxFilter } from "@/lib/inbox";
 
 export function Sidebar() {
   const { access } = useApp();
   const { connection, conversations, loading } = useChat();
   const params = useParams<{ conversationId?: string }>();
   const [query, setQuery] = useState("");
+  const [inboxFilter, setInboxFilter] = useState<InboxFilter>("all");
   const [newOpen, setNewOpen] = useState(false);
   const [emailInvite, setEmailInvite] = useState(false);
   const needsPartner = !loading && !conversations.some(chat => chat.kind === "direct" && !isOfficialAccount(chat.other_email));
@@ -42,7 +44,7 @@ export function Sidebar() {
   }, [pinKey]);
   const candidates = conversations.filter(chat => chat.kind === "direct" && chat.other_is_active && !isOfficialAccount(chat.other_email));
   const pinnedId = pin?.key === pinKey ? pin.id : undefined;
-  const partner = candidates.find(chat => chat.id === pinnedId);
+  const partner = candidates.find(chat => chat.id === pinnedId) ?? (candidates.length === 1 ? candidates[0] : undefined);
   function changePin(id: string | null) {
     setPin({ key: pinKey, id: id ?? "" });
     try {
@@ -51,29 +53,17 @@ export function Sidebar() {
     } catch { /* Pinning still works for this session. */ }
   }
   const unread = conversations.reduce((total, chat) => total + chat.unread_count, 0);
-  const dockItem = "relative grid min-h-12 place-items-center gap-1 rounded-2xl px-1 py-1.5 text-[10px] font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
-  const [showUpdates, setShowUpdates] = useState(false);
-  useEffect(() => {
-    const key = `loveline:whats-new:couple-dock-v1:${access.user_id}`;
-    let until = Date.now() + 86400000;
-    try {
-      const saved = Number(localStorage.getItem(key));
-      if (saved > 0) until = saved;
-      else localStorage.setItem(key, String(until));
-    } catch { /* Storage can be unavailable in private contexts. */ }
-    const frame = requestAnimationFrame(() => setShowUpdates(Date.now() < until));
-    const timer = window.setTimeout(() => setShowUpdates(false), Math.max(0, until - Date.now()));
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [access.user_id]);
+  const unreadChats = conversations.filter(chat => chat.unread_count > 0).length;
+  const dockItem = "loveline-dock-item relative grid min-h-12 min-w-0 place-items-center gap-1 rounded-2xl px-0.5 py-2 text-[10px] font-semibold leading-tight";
   const pendingRequests = usePendingRequests();
 
   return (
     <>
-      <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 split:pt-4">
+      <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 split:pt-5">
         <div className="flex h-11 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Image src="/icon.svg" width={40} height={40} alt="" className="shrink-0 rounded-xl ring-1 ring-border" unoptimized />
-            <span className="truncate font-semibold">{APP_NAME}</span>
+            <span className="truncate text-sm font-semibold tracking-wide">{APP_NAME}</span>
           </div>
           <div className="flex items-center gap-1">
             <DeviceScanner />
@@ -100,23 +90,29 @@ export function Sidebar() {
             )}
           </div>
         </div>
-        <div className="mb-3 mt-4 flex min-h-11 flex-wrap items-center justify-between gap-2">
-          <Link className="rounded-full border px-3 py-2" href="/discover">Discover</Link>
-          <h1 className="text-[clamp(1.625rem,6vw,1.875rem)] font-semibold leading-tight tracking-tight">Inbox</h1>
-          {!isOfficialAccount(access.email) && (
-            <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />
-          )}
+        <div className="mb-3 mt-4 flex min-w-0 items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-[clamp(1.875rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.055em]">Inbox</h1>
+            <p className="mt-1.5 text-xs font-medium text-muted-foreground">{loading ? "Loading conversations…" : unreadChats ? `${unreadChats} unread conversation${unreadChats === 1 ? "" : "s"}` : "All caught up"}</p>
+          </div>
+          <Button type="button" size="icon" className="size-12 rounded-[1.1rem] shadow-sm [&_svg]:size-6" onClick={() => setNewOpen(true)} aria-label="New conversation" title="New chat">
+            <Plus aria-hidden />
+          </Button>
+        </div>
+        <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="h-10"><Link href="/discover"><Compass /> Discover</Link></Button>
+          {!isOfficialAccount(access.email) && <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />}
         </div>
         <div className="relative mt-2">
           <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             aria-label="Search conversations and messages"
-            placeholder="Search"
+            placeholder="Search chats and messages"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            className="h-11 rounded-full glass pl-10 pr-10 text-base pointer-fine:text-[15px]"
+            className="h-12 rounded-2xl border-border/70 bg-card pl-10 pr-10 text-base pointer-fine:text-[15px]"
             maxLength={100}
           />
           {query && (
@@ -130,6 +126,9 @@ export function Sidebar() {
             </button>
           )}
         </div>
+        {!query.trim() && <div role="group" aria-label="Filter inbox" className="loveline-inbox-filters mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-muted/70 p-1">
+          {([{ id: "all", label: "All" }, { id: "unread", label: "Unread" }, { id: "pinned", label: "Pinned" }] as const).map(item => <button type="button" key={item.id} aria-pressed={inboxFilter === item.id} onClick={() => setInboxFilter(item.id)} className="loveline-filter min-h-11 truncate rounded-xl px-1 text-xs font-semibold">{item.label}{item.id === "unread" && unreadChats > 0 ? ` (${unreadChats > 99 ? "99+" : unreadChats})` : ""}</button>)}
+        </div>}
       </header>
 
       {connection === "reconnecting" && (
@@ -139,33 +138,19 @@ export function Sidebar() {
       )}
 
       <div className="relative flex min-h-0 flex-1">
-        <nav aria-label="Conversation list" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-20">
-          {!query.trim() && showUpdates && <section className="mx-3 mb-3 rounded-3xl border border-primary/30 bg-primary/10 p-3">
-            <h2 className="text-sm font-semibold text-primary">New in Loveline</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Swipe left to pin a chat, preview chat themes, and jump from a photo to its message.</p>
-          </section>}
+        <nav aria-label="Conversation list" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-3">
           {query.trim().length >= 2 ? (
             <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
           ) : (
-            <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} />
+            <ConversationList activeId={params?.conversationId} pinnedId={pinnedId} onPinChange={changePin} filter={query} inboxFilter={query.trim() ? "all" : inboxFilter} />
           )}
         </nav>
-        <Button
-          type="button"
-          size="icon"
-          className="absolute bottom-2 right-4 z-10 size-[3.25rem] rounded-full shadow-lg [&_svg]:size-6"
-          onClick={() => setNewOpen(true)}
-          aria-label="New conversation"
-          title="New chat"
-        >
-          <Plus aria-hidden />
-        </Button>
       </div>
 
-      <nav aria-label="Loveline shortcuts" className="mx-3 mt-2 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-1 rounded-[2rem] glass-panel p-1.5 ring-1 ring-inset ring-white/10">
-        <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => setQuery("")} className={dockItem + " bg-primary/15 text-primary"}>
+      <nav aria-label="Loveline shortcuts" className="loveline-dock mx-3 mt-1 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-1 rounded-[1.65rem] glass-panel p-1.5">
+        <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => { setQuery(""); setInboxFilter("all"); }} className={dockItem + " bg-primary/15 text-primary"}>
           <MessageCircle className="size-5" /> Chats
-          {unread > 0 && <span aria-label={`${unread} unread messages`} className="absolute right-0 top-0 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
+          {unread > 0 && <span aria-label={`${unread} unread messages`} className="absolute right-1 top-0.5 min-w-4 rounded-full bg-primary px-1 text-[9px] leading-4 text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
         </Link>
         {partner ? <Link href={`/chat/${partner.id}/space`} className={dockItem}><Heart className="size-5" /> Our Space</Link>
           : <button type="button" disabled={!candidates.length} onClick={() => {

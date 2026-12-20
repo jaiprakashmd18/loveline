@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
   // iOS "inset grouped" section.
-  return <div className={cn("rounded-3xl bg-card text-card-foreground shadow-sm ring-1 ring-border/40", className)} {...props} />;
+  return <div className={cn("min-w-0 rounded-[1.5rem] bg-card text-card-foreground shadow-sm ring-1 ring-border/50", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {

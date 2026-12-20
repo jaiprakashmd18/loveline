@@ -591,7 +591,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           ref={headerRef}
           className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-transparent [&>*]:pointer-events-auto pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
         >
-          <div className="flex min-h-14 items-center gap-1.5 px-3 pb-2 sm:px-5">
+          <div className="flex min-h-14 min-w-0 items-center gap-1.5 px-2.5 pb-2 sm:px-5">
             <Link
               href="/chat"
               aria-label="Back to conversations"
@@ -608,7 +608,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className={cn(chatControlGlass, "flex h-11 min-w-0 flex-1 items-center gap-1.5 pl-1 pr-1.5 text-left")}
+                className={cn(chatControlGlass, "flex h-11 min-w-0 flex-1 items-center gap-2 pl-1.5 pr-2 text-left")}
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
@@ -818,7 +818,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
         {shared.pin && (
           <button type="button" onClick={() => setJumpTarget(shared.pin!.id)}
-            className="mx-3 mb-2 flex w-[calc(100%-1.5rem)] min-w-0 items-center gap-2 rounded-xl border bg-muted px-3 py-2 text-left text-sm">
+            className="glass mx-3 mb-2 flex w-[calc(100%-1.5rem)] min-w-0 items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm">
             <span className="shrink-0 font-semibold text-primary">Pinned</span>
             <span className="truncate">{shared.pin.body || "Open pinned media"}</span>
           </button>
@@ -905,7 +905,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 {dateSections.map(({ start, end }) => (
                   <section key={messages[start]!.id} className="mb-2">
                     <p className="pointer-events-none sticky top-[calc(var(--chat-header-height,4rem)+0.25rem)] z-10 mb-1 pt-2 text-center text-xs font-medium">
-                      <span className="inline-block rounded-full bg-background/75 px-2.5 py-1 text-foreground backdrop-blur-sm">{formatTimeHeader(messages[start]!.created_at)}</span>
+                      <span className="loveline-date-chip inline-block rounded-full px-3 py-1 text-[11px] font-semibold">{formatTimeHeader(messages[start]!.created_at)}</span>
                     </p>
                     {messages.slice(start, end).map((m, offset) => {
                       const i = start + offset;

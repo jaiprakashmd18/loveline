@@ -26,7 +26,7 @@ export interface ReplyingState {
   text: string;
 }
 
-export const chatControlGlass = "rounded-full border border-white/20 bg-background/35 bg-linear-to-b from-white/20 via-white/5 to-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.20),0_4px_12px_rgb(0_0_0/0.12)] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-card [@media(prefers-reduced-transparency:reduce)]:bg-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none";
+export const chatControlGlass = "rounded-full glass shadow-[0_3px_12px_rgb(0_0_0/0.10)]";
 
 export function Composer({
   disabled,
@@ -359,7 +359,7 @@ export function Composer({
           )}
         </div>
         <form
-          className="flex items-end gap-1.5 sm:gap-2"
+          className="flex min-w-0 items-end gap-1.5 rounded-[1.85rem] glass-panel p-1.5 sm:gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -404,7 +404,7 @@ export function Composer({
               <Plus className="size-5" strokeWidth={2.5} />
             </button>
           )}
-          <div className={cn(chatControlGlass, "relative min-w-0 flex-1 focus-within:border-primary/60", tooLong && "ring-2 ring-destructive")}>
+          <div className={cn("relative min-w-0 flex-1 rounded-[1.4rem] bg-background/50 ring-1 ring-border/40 focus-within:ring-primary/70", tooLong && "ring-2 ring-destructive")}>
             <label htmlFor="composer" className="sr-only">
               {editing ? "Edit message" : "Message"}
             </label>
@@ -461,7 +461,7 @@ export function Composer({
             ><Smile className="size-5" /></button>}
           </div>
           {showMic && <button type="button" disabled={disabled} aria-label="Open camera"
-            className={cn(chatControlGlass, "grid size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-50")}
+            className={cn(chatControlGlass, "hidden size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-50 min-[375px]:grid")}
             onClick={() => cameraRef.current?.click()}>
             <Camera className="size-5" />
           </button>}
@@ -473,7 +473,7 @@ export function Composer({
             </button>
           ) : (
             <button type="submit" disabled={!canSubmit} aria-label={editing ? "Save edit" : "Send message"}
-              className={cn(chatControlGlass, "grid size-11 shrink-0 place-items-center text-primary hover:bg-background/55 disabled:opacity-40")}>
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform active:scale-95 disabled:opacity-40">
               {editing ? <Check className="size-5" /> : <ArrowUp className="size-5" />}
             </button>
           )}

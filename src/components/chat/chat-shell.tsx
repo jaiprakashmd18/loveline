@@ -81,7 +81,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
           <aside
             aria-label="Conversations"
             className={cn(
-              "w-full shrink-0 flex-col bg-sidebar split:flex split:w-[308px] split:overflow-hidden split:rounded-3xl split:border lg:w-[352px]",
+              "loveline-inbox w-full min-w-0 shrink-0 flex-col bg-sidebar split:flex split:w-[320px] split:overflow-hidden split:rounded-3xl split:border lg:w-[368px]",
               inConversation ? "hidden" : "flex",
             )}
           >
