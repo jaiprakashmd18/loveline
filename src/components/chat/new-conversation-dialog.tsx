@@ -1,6 +1,6 @@
 "use client";
 
-import { usernameFor } from "@/lib/username";
+import { displayUsername } from "@/lib/username";
 
 import { OfficialBadge } from "@/components/official-badge";
 import { ArrowLeft, Check, Copy, Mail, Share2, UserPlus, Users, X } from "lucide-react";
@@ -202,8 +202,8 @@ function PeoplePicker({
 
   const [profile, setProfile] = useState<DirectoryEntry | null>(null);
   const needle = filter.trim().toLowerCase();
-  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email} ${usernameFor(p.id)}`.toLowerCase().includes(needle))
-    .sort((a, b) => Number(usernameFor(b.id) === needle) - Number(usernameFor(a.id) === needle));
+  const visible = (people ?? []).filter((p) => !needle || `${p.display_name} ${p.email} ${displayUsername(p.id, p.username)}`.toLowerCase().includes(needle))
+    .sort((a, b) => Number(displayUsername(b.id, b.username) === needle) - Number(displayUsername(a.id, a.username) === needle));
 
   return (
     <>
@@ -211,9 +211,9 @@ function PeoplePicker({
         {profile && <DialogContent className="glass-panel max-w-sm rounded-3xl">
           <Avatar name={displayNameOf(profile.display_name,profile.email)} seed={profile.id} path={profile.avatar_path} className="size-16" />
           <DialogTitle className="break-words">{displayNameOf(profile.display_name,profile.email)}</DialogTitle>
-          <DialogDescription className="select-all break-all">{usernameFor(profile.id)}</DialogDescription>
+          <DialogDescription className="select-all break-all">{displayUsername(profile.id, profile.username)}</DialogDescription>
           <Button type="button" onClick={async () => {
-            try { await navigator.clipboard.writeText(usernameFor(profile.id)); toast.success("Username copied"); }
+            try { await navigator.clipboard.writeText(displayUsername(profile.id, profile.username)); toast.success("Username copied"); }
             catch { toast.error("Select the username above to copy it."); }
           }}>Copy username</Button>
         </DialogContent>}
@@ -323,7 +323,7 @@ function PeoplePicker({
 
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{name}<OfficialBadge email={p.email} /></span>
-                      <span className="block truncate text-xs text-muted-foreground">{usernameFor(p.id)}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{displayUsername(p.id, p.username)}</span>
                     </span>
                     {pending === p.id && <Spinner />}
                     {mode === "group" && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { usernameFor } from "@/lib/username";
+import { UsernameEditor } from "@/components/settings/username-editor";
 
 import { ChevronLeft, Lock, Moon, ShieldCheck, Sun } from "lucide-react";
 import Link from "next/link";
@@ -116,11 +116,8 @@ export function SettingsView() {
                 path={access.avatar_path}
                 onChange={changePhoto}
               />
+              <UsernameEditor />
               <form onSubmit={save} className="grid gap-4" noValidate>
-                <div className="grid gap-2">
-                  <Label htmlFor="username">Username</Label>
-                  <Input id="username" value={usernameFor(access.user_id)} readOnly onFocus={e => e.currentTarget.select()} />
-                </div>
                 <div className="grid gap-2">
                   <Label htmlFor="email">Account email</Label>
                   <Input id="email" value={access.email} disabled readOnly />
