@@ -5,6 +5,8 @@ export type AccessStatus = "active" | "disabled";
 
 export interface Access {
   user_id: string;
+  username?: string | null;
+  username_changed_at?: string | null;
   email: string;
   display_name: string;
   bio: string;
@@ -37,6 +39,7 @@ export interface AppSettings {
 
 export interface DirectoryEntry {
   id: string;
+  username?: string | null;
   display_name: string;
   email: string;
   avatar_path: string | null;

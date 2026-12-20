@@ -40,6 +40,9 @@ export async function listConversations(supabase: SupabaseClient): Promise<Conve
 }
 
 export async function listDirectory(supabase: SupabaseClient): Promise<DirectoryEntry[]> {
+  const custom = await supabase.rpc("list_directory_with_usernames");
+  if (!custom.error) return (custom.data ?? []) as DirectoryEntry[];
+  if (custom.error.code !== "PGRST202" && custom.error.code !== "42883") throw custom.error;
   const { data, error } = await supabase.rpc("list_directory");
   if (error) throw error;
   return (data ?? []) as DirectoryEntry[];

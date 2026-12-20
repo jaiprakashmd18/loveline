@@ -1,6 +1,6 @@
 "use client";
 
-import { usernameFor } from "@/lib/username";
+import { displayUsername } from "@/lib/username";
 
 import { rememberStarter, type DiscoveryDetails } from "@/lib/discovery";
 import Link from "next/link";
@@ -68,7 +68,7 @@ export default function DiscoverPage() {
   }, [revision, access.user_id]);
   return <main className="mx-auto grid w-full max-w-xl gap-4 p-4">
     <Link href="/chat">← Inbox</Link><h1 className="text-2xl font-semibold">Discover</h1>
-    {details.matches.map(m=><article className="grid gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{usernameFor(m.id)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Start chat</Button></article>)}
+    {details.matches.map(m=><article className="grid gap-2 rounded-xl border p-3" key={m.id}><div><p>{m.name} · {m.status}</p><p className="break-all text-xs text-muted-foreground">{displayUsername(m.id, m.username)}</p><p className="text-sm text-muted-foreground">You both chose {m.shared.join(" · ")}.</p></div><Button onClick={async()=>{const {data,error}=await supabase.rpc("start_discovery_chat",{peer:m.id});if(error)setNotice(error.code === "PT429" ? "You can start five new Discover chats per hour. Try again later." : "This match is no longer available.");else {rememberStarter(access.user_id,data,m.shared[0]!);router.push("/chat/"+data);}}}>Start chat</Button></article>)}
     <Button variant="outline" disabled={!ready} aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? "Hide preferences" : "Edit preferences"}</Button>
     {editing && <form className="grid gap-4 rounded-3xl border bg-card p-4" onSubmit={async e=>{
       e.preventDefault();setReady(false);

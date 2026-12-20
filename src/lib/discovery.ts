@@ -14,7 +14,7 @@ export function sharedInterests(mine: string[], theirs: string[], bothSingle: bo
 }
 
 export type DiscoveryDetails = {
-  matches: { id: string; name: string; status: string; shared: string[] }[];
+  matches: { id: string; name: string; status: string; shared: string[]; username?: string | null }[];
   partner: string | null;
   mutual: boolean;
 };

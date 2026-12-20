@@ -67,7 +67,7 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
         <Label htmlFor="account-password">Password</Label>
         <PasswordInput id="account-password" name="password" autoComplete="new-password"
           required minLength={MIN_PASSWORD_LENGTH} maxLength={72} />
-        <p className="text-sm text-muted-foreground">Use at least {MIN_PASSWORD_LENGTH} characters.</p>
+        <p className="text-sm text-muted-foreground">Use at least {MIN_PASSWORD_LENGTH} characters. Choose your unique username after verifying your account.</p>
       </>}
       {error && <p role="alert" className="text-destructive">{error}</p>}
       <Button className="h-12 w-full" disabled={busy} type="submit">{signup ? "Create account" : "Send reset link"}</Button>
