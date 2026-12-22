@@ -22,7 +22,7 @@ test("validates sign-in, toggles the password, and opens the privacy notice", as
 });
 
 test("protects signed-out pages and returns a generic OAuth refusal", async ({ page }) => {
-  for (const path of ["/chat", "/settings", "/admin/users", "/admin/audit", "/admin/requests"]) {
+  for (const path of ["/chat", "/settings", "/admin/users", "/admin/audit", "/admin/requests", "/discover", "/coach", "/set-password", "/reset-password", "/unauthorized"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }
@@ -59,7 +59,7 @@ test("shows the public homepage and lets visitors open public sign-up", async ({
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "A little space for two." })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.locator("main").getByRole("link", { name: "Get started", exact: true }).click();
   await expect(page).toHaveURL(/\/signup$/);
   await expect(page.getByRole("heading", { name: "Create your Loveline account" })).toBeVisible();
   await page.getByRole("link", { name: "Back to sign in" }).click();
@@ -96,10 +96,10 @@ test("device QR branding can be removed without regenerating the pairing", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-for (const width of [320, 375, 390, 768, 1440]) {
+for (const width of [320, 360, 375, 390, 768, 1440]) {
   test(`public pages fit at ${width}px in both themes`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ["/", "/signup", "/forgot-password", "/login/link-device"]) {
+    for (const path of ["/", "/signup", "/forgot-password", "/login/link-device", "/terms", "/privacy", "/unknown-public-page"]) {
       for (const theme of ["dark", "light"]) {
         await page.goto(path);
         await page.evaluate(value => localStorage.setItem("theme", value), theme);
@@ -108,5 +108,36 @@ for (const width of [320, 375, 390, 768, 1440]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} in ${theme}`).toBe(width);
       }
     }
+  });
+}
+
+for (const width of [360, 390]) {
+  test(`landing, terms and 404 fit at ${width}px and links remain usable`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "A little space for two." })).toBeVisible();
+    await expect(page.getByText("not end-to-end encrypted", { exact: true })).toBeVisible();
+    await expect(page.getByText("Free to get started.", { exact: true })).toBeVisible();
+    await page.getByText("How much does Loveline cost?", { exact: true }).click();
+    await expect(page.getByText(/Creating an account is free\. Loveline Plus is optional/)).toBeVisible();
+    await expect(page.getByText(/Pricing placeholder/)).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
+    await expect(nav.getByRole("link", { name: "Get started" })).toBeInViewport();
+    await page.getByRole("link", { name: "Terms (draft)" }).click();
+    await expect(page.getByRole("heading", { name: "Terms of use" })).toBeVisible();
+    await expect(page.getByText("Draft · Owner review only")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.goto("/signup");
+    await expect(page.getByRole("link", { name: "Loveline home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Privacy notice" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "draft Terms of use" })).toBeVisible();
+    const response = await page.goto("/unknown-public-page");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create account" })).toBeVisible();
+    await page.goto("/chat");
+    await expect(page).toHaveURL(/\/login$/);
   });
 }

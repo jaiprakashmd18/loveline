@@ -10,8 +10,8 @@ export default function PrivacyPage() {
       id="main"
       className="mx-auto max-w-2xl px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(3rem,env(safe-area-inset-top))]"
     >
-      <Link href="/chat" className="text-sm text-muted-foreground hover:text-foreground">
-        ← Back
+      <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+        ← Loveline home
       </Link>
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">Privacy notice</h1>
       <p className="mt-2 text-sm text-muted-foreground">How {APP_NAME} handles your information.</p>

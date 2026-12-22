@@ -9,8 +9,10 @@ import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
 
 const title = "Loveline | Private Messaging App for Couples";
-const description = "Text your partner, share photos and memories, and leave Open When letters in your own space for two. Invite your partner to Loveline for free.";
+const description = "Text your partner, share photos and memories, and leave Open When letters in your own space for two. Free to get started.";
 const homepage = "https://www.loveline.space/";
+// Unconfirmed promotional claims must stay out of production.
+const reviewPreview = process.env.VERCEL_ENV !== "production";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -40,21 +42,24 @@ export default async function Home() {
 
   return (
     <div className={styles.site}>
-      <header className={styles.header}>
+      <header className={styles.headerShell}>
+      <div className={styles.header}>
         <Link href="/" className={styles.brand}>
           <Image src="/icon.svg" alt="" width={38} height={38} unoptimized /> Loveline
         </Link>
         <nav aria-label="Main navigation" className={styles.nav}>
           <a href="#features" className={styles.desktopLink}>Features</a>
           <a href="#join" className={styles.desktopLink}>How to join</a>
-          <Link href={member ? "/chat" : "/login"} className={styles.secondary}>{member ? "Open Loveline" : "Log in"}</Link>
+          {!member && <Link href="/login" className={styles.navLogin}>Log in</Link>}
+          <Link href={member ? "/chat" : "/signup"} className={`${styles.primary} ${styles.headerCta}`}>{member ? "Open Loveline" : "Get started"}</Link>
         </nav>
+      </div>
       </header>
 
       <main id="main">
-        <section className={styles.hero}>
+        <section aria-labelledby="hero-title" className={styles.hero}>
           <div className={styles.heroCopy}>
-            <h1>A little space<br className={styles.desktopLink} /> <em>for two.</em></h1>
+            <h1 id="hero-title">A little space<br className={styles.desktopLink} /> <em>for two.</em></h1>
             <p>Text your partner, save the little things, and leave notes for when you miss each other.</p>
             <div className={styles.actions}>
               {member
@@ -62,6 +67,8 @@ export default async function Home() {
                 : <Link className={styles.primary} href="/signup">Get started <ArrowRight size={18} /></Link>}
               <Link className={styles.secondary} href="/login/link-device"><QrCode size={18} aria-hidden="true" /> Link a device</Link>
             </div>
+            {!member && <p className={styles.privacyLine}><strong>Free to get started.</strong> Optional Loveline Plus features may require a paid plan.</p>}
+            <p className={styles.privacyLine}>Private means access-controlled chats for conversation members. Messages are <strong>not end-to-end encrypted</strong>. <Link href="/privacy">Read how Loveline protects your data.</Link></p>
           </div>
           <figure className={styles.preview}>
             <Heart aria-hidden="true" className={styles.previewHeart} />
@@ -104,18 +111,30 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className={styles.section}>
+        <section id="faq" className={styles.section}>
           <h2>Frequently asked questions</h2>
+          <details><summary>How much does Loveline cost?</summary><p>Creating an account is free. Loveline Plus is optional; some features may require a paid plan. Check available plan details and pricing before purchasing.</p></details>
           <details><summary>Can anyone create an account?</summary><p>Yes. Sign up with your email, or use Google from the login page.</p></details>
-          <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in with your account.</p></details>
+          <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in. On iPhone, open Loveline in Safari, tap Share, scroll down to Add to Home Screen, then tap Add. On Android, open Loveline in Chrome, tap the three-dot menu, then Install app or Add to Home screen (where available). Use your normal browser if your device doesn’t offer an install option.</p></details>
+          <details><summary>Are my messages end-to-end encrypted?</summary><p>No. Conversation access is restricted by account and membership rules, and messages travel over HTTPS/TLS. The hosting infrastructure encrypts stored data at rest, but the server can read it. Administrators do not see message content by default in the app; policy changes and hosting access are explained in the <Link href="/privacy">privacy notice</Link>.</p></details>
+          <details><summary>What if my partner never accepts the invite?</summary><p>Your shared chat does not open until your partner accepts. If the link is no longer available, ask for a fresh invite. There is no need to share your password or access code.</p></details>
+          <details><summary>How do I delete my account?</summary><p>Request account deletion using the contact listed in our <Link href="/privacy">privacy notice</Link>. It also explains message deletion and the hosting provider’s backup retention.</p></details>
           <details><summary>What does my partner see?</summary><p>You both see your shared chat and shared theme. Your personal wallpaper is just for you.</p></details>
         </section>
         <section id="support" className={styles.section}>
           <h2>Welcome to Loveline 💚</h2>
           <WelcomeSupport />
         </section>
+        {reviewPreview && <section className={styles.section}><div className={styles.join}><h2>Stories from real couples</h2><p className={styles.previewNote}>Social proof placeholder · review only: add genuine testimonials with permission after launch. No testimonials or user counts are claimed here.</p></div></section>}
+        <section className={styles.section}>
+          <div className={`${styles.join} ${styles.finalCta}`}>
+            <h2>Make room for the little things.</h2>
+            <p>Start your space, invite your partner, and keep your everyday moments close.</p>
+            <Link className={styles.primary} href={member ? "/chat" : "/signup"}>{member ? "Open your space" : "Create your account"} <ArrowRight size={18} /></Link>
+          </div>
+        </section>
       </main>
-      <footer className={styles.footer}><Link href="/">Loveline</Link><a href="#support">Contact Jai</a><Link href="/privacy">Privacy notice</Link></footer>
+      <footer className={styles.footer}><Link href="/">Loveline</Link><a href="#support">Contact Jai</a><Link href="/privacy">Privacy notice</Link><Link href="/terms">Terms (draft)</Link></footer>
     </div>
   );
 }

@@ -3,7 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PARTNER_INVITE_COOKIE } from "@/lib/partner-invite";
 import { getPublicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/join", "/login", "/signup", "/forgot-password", "/privacy", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/widget", "/api/device-link", "/api/webhooks"];
+const PUBLIC_PATHS = ["/join", "/login", "/signup", "/forgot-password", "/privacy", "/terms", "/auth/callback", "/api/cron", "/api/push/hook", "/api/version", "/api/widget", "/api/device-link", "/api/webhooks"];
+
+// Keep existing private pages and APIs protected while allowing unknown public URLs
+// to reach Next’s real 404 page. The authenticated route group still enforces access.
+const PRIVATE_PAGE_PREFIXES = ["/chat", "/settings", "/admin", "/discover", "/coach", "/set-password", "/reset-password", "/unauthorized"];
+
+function isPrivatePage(pathname: string) {
+  return PRIVATE_PAGE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -49,6 +57,7 @@ export async function updateSession(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ ok: false, error: { message: "Not signed in", code: "unauthenticated" } }, { status: 401 });
     }
+    if (!isPrivatePage(pathname)) return response;
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
