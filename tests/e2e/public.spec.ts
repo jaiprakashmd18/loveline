@@ -117,6 +117,10 @@ for (const width of [360, 390]) {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "A little space for two." })).toBeVisible();
     await expect(page.getByText("not end-to-end encrypted", { exact: true })).toBeVisible();
+    await expect(page.getByText("Free to get started.", { exact: true })).toBeVisible();
+    await page.getByText("How much does Loveline cost?", { exact: true }).click();
+    await expect(page.getByText(/Creating an account is free\. Loveline Plus is optional/)).toBeVisible();
+    await expect(page.getByText(/Pricing placeholder/)).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const nav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(nav.getByRole("link", { name: "Get started" })).toBeInViewport();

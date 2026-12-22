@@ -9,7 +9,7 @@ import { WelcomeSupport } from "@/components/welcome-support";
 import styles from "./home.module.css";
 
 const title = "Loveline | Private Messaging App for Couples";
-const description = "Text your partner, share photos and memories, and leave Open When letters in your own space for two. Invite your partner to join you on Loveline.";
+const description = "Text your partner, share photos and memories, and leave Open When letters in your own space for two. Free to get started.";
 const homepage = "https://www.loveline.space/";
 // Unconfirmed promotional claims must stay out of production.
 const reviewPreview = process.env.VERCEL_ENV !== "production";
@@ -67,7 +67,7 @@ export default async function Home() {
                 : <Link className={styles.primary} href="/signup">Get started <ArrowRight size={18} /></Link>}
               <Link className={styles.secondary} href="/login/link-device"><QrCode size={18} aria-hidden="true" /> Link a device</Link>
             </div>
-            {reviewPreview && !member && <p className={styles.previewNote}>Pricing placeholder · review only: confirm free access and any Loveline Plus pricing before launch.</p>}
+            {!member && <p className={styles.privacyLine}><strong>Free to get started.</strong> Optional Loveline Plus features may require a paid plan.</p>}
             <p className={styles.privacyLine}>Private means access-controlled chats for conversation members. Messages are <strong>not end-to-end encrypted</strong>. <Link href="/privacy">Read how Loveline protects your data.</Link></p>
           </div>
           <figure className={styles.preview}>
@@ -113,7 +113,7 @@ export default async function Home() {
 
         <section id="faq" className={styles.section}>
           <h2>Frequently asked questions</h2>
-          {reviewPreview && <details><summary>How much does Loveline cost?</summary><p className={styles.previewNote}>Pricing placeholder · review only: the owner must confirm what access is available and how any optional plan is priced. No price or free-access claim is being made in this preview.</p></details>}
+          <details><summary>How much does Loveline cost?</summary><p>Creating an account is free. Loveline Plus is optional; some features may require a paid plan. Check available plan details and pricing before purchasing.</p></details>
           <details><summary>Can anyone create an account?</summary><p>Yes. Sign up with your email, or use Google from the login page.</p></details>
           <details><summary>Can I use Loveline on my phone?</summary><p>Yes. Open Loveline in your phone browser and sign in. On iPhone, open Loveline in Safari, tap Share, scroll down to Add to Home Screen, then tap Add. On Android, open Loveline in Chrome, tap the three-dot menu, then Install app or Add to Home screen (where available). Use your normal browser if your device doesn’t offer an install option.</p></details>
           <details><summary>Are my messages end-to-end encrypted?</summary><p>No. Conversation access is restricted by account and membership rules, and messages travel over HTTPS/TLS. The hosting infrastructure encrypts stored data at rest, but the server can read it. Administrators do not see message content by default in the app; policy changes and hosting access are explained in the <Link href="/privacy">privacy notice</Link>.</p></details>
