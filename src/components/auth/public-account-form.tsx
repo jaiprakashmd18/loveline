@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function PublicAccountForm({ mode }: { mode: "signup" | "forgot" }) {
           required minLength={MIN_PASSWORD_LENGTH} maxLength={72} />
         <p className="text-sm text-muted-foreground">Use at least {MIN_PASSWORD_LENGTH} characters. Choose your unique username after verifying your account.</p>
       </>}
+      {signup && <p className="text-xs leading-relaxed text-muted-foreground">By creating an account you acknowledge the <Link href="/privacy" className="underline underline-offset-4">Privacy notice</Link>. Please also read the <Link href="/terms" className="underline underline-offset-4">draft Terms of use</Link> (for owner review, not final).</p>}
       {error && <p role="alert" className="text-destructive">{error}</p>}
       <Button className="h-12 w-full" disabled={busy} type="submit">{signup ? "Create account" : "Send reset link"}</Button>
     </form>
