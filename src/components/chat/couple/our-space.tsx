@@ -12,6 +12,7 @@ import { localDateString } from "@/lib/dates";
 import { questionText, questionIndexFor } from "@/lib/love";
 import type { DailyAnswer } from "@/types/app";
 import { WidgetSharing } from "./widget-sharing";
+import { SpaceV2 } from "./space-v2";
 import { CallPlanner } from "./call-planner";
 import { isOfficialAccount } from "@/lib/official-account";
 import { OpenTogether } from "./open-together";
@@ -175,6 +176,7 @@ export function OurSpace({ conversationId }: { conversationId: string }) {
               {together && <div className="mt-5 grid grid-cols-2 gap-2"><div className="min-w-0 rounded-2xl border border-white/15 bg-black/20 p-3 backdrop-blur-sm"><p className="text-2xl font-semibold tabular-nums">{daysTogether(together.on_date, now)}</p><p className="text-xs text-rose-100">Days together</p></div>{anniversary && <div className="min-w-0 rounded-2xl border border-white/15 bg-black/20 p-3 backdrop-blur-sm"><p className="text-2xl font-semibold tabular-nums">{anniversary.daysUntil}</p><p className="text-xs text-rose-100">Days to anniversary</p></div>}</div>}
 
             </header>
+            {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && <SpaceV2 key={conversationId} chat={conversationId} partner={conversationName(conversation)} />}
             {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && <CallPlanner key={conversationId} chat={conversationId} partner={conversationName(conversation)} />}
             {conversation.other_is_active && !isOfficialAccount(conversation.other_email) && !isOfficialAccount(member.email) && (
               <WidgetSharing key={conversationId} chat={conversationId} photos={photos} partnerName={conversationName(conversation)} />
