@@ -260,7 +260,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const prevFirstIdRef = useRef<string | undefined>(undefined);
   const prevScrollHeightRef = useRef(0);
   const [now, setNow] = useState(() => Date.now());
-  const theme = shared.theme ?? (new Date(now).toISOString().startsWith("2026-12") ? "doomsday" : null);
+  const theme = shared.theme ?? (now >= Date.parse("2026-12-01T00:00:00+04:00") && now < Date.parse("2027-01-08T00:00:00+04:00") ? "doomsday" : null);
 
   // Re-evaluate edit eligibility periodically.
   useEffect(() => {
@@ -505,9 +505,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    setShowLatest(!atBottomRef.current);
-    prevScrollHeightRef.current = el.scrollHeight;
+    const height = el.scrollHeight;
+    const atBottom = height - el.scrollTop - el.clientHeight < 80;
+    atBottomRef.current = atBottom;
+    setShowLatest(!atBottom);
+    prevScrollHeightRef.current = height;
     if (el.scrollTop < 120 && hasMore && !loadingOlder && !loading) void loadOlder();
   }, [hasMore, loadingOlder, loading, loadOlder]);
 
@@ -517,7 +519,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     if (messages.some((m) => m.id === jumpTarget)) {
       atBottomRef.current = false;
       const el = document.getElementById(`message-${jumpTarget}`);
-      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       el?.setAttribute("data-highlighted", "true");
       const t = setTimeout(() => {
         el?.removeAttribute("data-highlighted");
@@ -576,7 +578,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   return (
     <>
-      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", theme ? `chat-theme-${theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : !appearance.wallpaper_path && "chat-theme-midnight-rose")}>
+      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", theme ? `chat-theme-${theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : undefined)}>
         {wallpaperUrl && (
           <div
             aria-hidden
@@ -854,7 +856,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <div
           ref={scrollRef}
           onScroll={onScroll}
-          className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 pt-[calc(var(--chat-header-height,4rem)+0.75rem)] scroll-pt-[var(--chat-header-height,4rem)]"
+          className="loveline-chat-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 pt-[calc(var(--chat-header-height,4rem)+0.75rem)] scroll-pt-[var(--chat-header-height,4rem)]"
           role="log"
           aria-live="polite"
           aria-relevant="additions"

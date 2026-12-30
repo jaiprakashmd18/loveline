@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 const snowEndsAt = Date.parse("2027-01-08T00:00:00+04:00");
-const flakes = Array.from({ length: 28 }, (_, index) => ({
+const flakes = Array.from({ length: 12 }, (_, index) => ({
   left: `${(index * 37 + 3) % 100}%`,
   width: `${2 + index % 4}px`,
   animationDuration: `${11 + index % 9}s`,

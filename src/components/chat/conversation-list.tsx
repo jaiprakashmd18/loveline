@@ -226,42 +226,57 @@ function ConversationRow({
 }) {
   const name = conversationName(c);
   const unread = c.unread_count > 0;
-  const [drag, setDrag] = useState<number | null>(null);
+  const rowRef = useRef<HTMLLIElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const drag = useRef<number | null>(null);
+  const suppressClick = useRef(false);
   const start = useRef<{ x: number; y: number; swiping: boolean } | null>(null);
 
-  // How far the row is slid left right now.
-  const offset = drag ?? (open ? -ACTIONS_WIDTH : 0);
-
   function onTouchStart(e: React.TouchEvent) {
-    const t = e.touches[0]!;
+    const t = e.touches[0];
+    if (!t || e.touches.length !== 1) return;
+    suppressClick.current = false;
     start.current = { x: t.clientX, y: t.clientY, swiping: false };
   }
   function onTouchMove(e: React.TouchEvent) {
     if (!start.current) return;
-    const t = e.touches[0]!;
+    const t = e.touches[0];
+    if (!t) return;
     const dx = t.clientX - start.current.x;
     const dy = t.clientY - start.current.y;
+    if (!start.current.swiping && Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+      start.current = null;
+      return;
+    }
     if (!start.current.swiping && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) start.current.swiping = true;
     if (start.current.swiping) {
       const base = open ? -ACTIONS_WIDTH : 0;
-      setDrag(Math.max(-ACTIONS_WIDTH - 12, Math.min(0, base + dx)));
+      const offset = Math.max(-ACTIONS_WIDTH - 12, Math.min(0, base + dx));
+      drag.current = offset;
+      suppressClick.current = true;
+      rowRef.current?.setAttribute("data-swiping", "");
+      linkRef.current?.setAttribute("data-dragging", "");
+      linkRef.current?.style.setProperty("--row-swipe-x", `${offset}px`);
     }
   }
   function resetSwipe() {
-    setDrag(null);
+    drag.current = null;
     start.current = null;
+    rowRef.current?.removeAttribute("data-swiping");
+    linkRef.current?.removeAttribute("data-dragging");
+    linkRef.current?.style.removeProperty("--row-swipe-x");
   }
 
   function onTouchEnd() {
-    if (start.current?.swiping) onOpenChange(offset < -ACTIONS_WIDTH / 2);
+    if (start.current?.swiping && drag.current !== null) onOpenChange(drag.current < -ACTIONS_WIDTH / 2);
     resetSwipe();
   }
 
   return (
-    <li className="group/row relative overflow-hidden rounded-[1.25rem]">
+    <li ref={rowRef} data-open={open} className="group/row relative overflow-hidden rounded-[1.25rem]">
       {/* Swipe actions sit behind the conversation link. */}
       <div
-        className={cn("absolute inset-y-0 right-0 flex items-stretch gap-2 pr-2", offset === 0 && "invisible")}
+        className="loveline-row-actions absolute inset-y-0 right-0 flex items-stretch gap-2 pr-2"
         aria-hidden={!open}
       >
         <button type="button" onClick={onTogglePin} tabIndex={open ? 0 : -1}
@@ -283,11 +298,15 @@ function ConversationRow({
       </div>
 
       <Link
+        ref={linkRef}
         href={`/chat/${c.id}`}
         aria-current={active ? "page" : undefined}
         onClick={(e) => {
           // A swipe (or an open row) shouldn't navigate — it should just close.
-          if (open || drag !== null) {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            e.preventDefault();
+          } else if (open) {
             e.preventDefault();
             onOpenChange(false);
           }
@@ -296,10 +315,10 @@ function ConversationRow({
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         onTouchCancel={resetSwipe}
-        style={{ transform: `translateX(${offset}px)`, transition: drag === null ? "transform 0.2s ease" : "none" }}
+        style={{ transform: `translate3d(var(--row-swipe-x, ${open ? -ACTIONS_WIDTH : 0}px), 0, 0)` }}
         className={cn(
           "loveline-chat-row relative z-10 flex touch-pan-y items-center gap-3 rounded-[1.25rem] border border-border/60 bg-card min-h-[76px] p-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-10 pointer-fine:hover:bg-accent",
-          active && "border-primary/50 bg-primary/10 pointer-fine:hover:bg-accent", unread && "border-primary/25",
+          active && "border-primary/50 bg-primary/10 pointer-fine:hover:bg-accent", unread && "border-primary/25", pinned && "loveline-partner-row border-primary/40",
         )}
       >
         <span className="relative shrink-0">
@@ -338,12 +357,12 @@ function ConversationRow({
         </div>
       </Link>
 
-      {offset === 0 && (
+      {!open && (
         <button
           type="button"
           onClick={() => onOpenChange(true)}
           aria-label={`More actions for ${name}`}
-          className="absolute right-2 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground opacity-0 hover:bg-destructive hover:text-destructive-foreground pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-fine:pointer-events-auto pointer-fine:group-hover/row:opacity-100"
+          className="loveline-row-more absolute right-2 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground opacity-0 hover:bg-destructive hover:text-destructive-foreground pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-fine:pointer-events-auto pointer-fine:group-hover/row:opacity-100"
         >
           <MoreHorizontal className="size-4" />
         </button>

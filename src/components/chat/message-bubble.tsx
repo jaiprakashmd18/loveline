@@ -230,7 +230,19 @@ export function MessageBubble({
   const bare = special || bigEmoji;
   const local = Boolean(message.local_status);
   const interactive = !deleted && !local;
-  const [dragX, setDragX] = useState(0);
+  const dragX = useRef(0);
+  const swipeBubble = useRef<HTMLDivElement>(null);
+  const swipeArrow = useRef<SVGSVGElement>(null);
+  function moveSwipe(x: number, dragging: boolean) {
+    dragX.current = x;
+    const bubble = swipeBubble.current;
+    if (bubble) {
+      bubble.toggleAttribute("data-dragging", dragging);
+      if (x) bubble.style.setProperty("--swipe-transform", `translate3d(${x}px, 0, 0)`);
+      else bubble.style.removeProperty("--swipe-transform");
+    }
+    swipeArrow.current?.style.setProperty("--swipe-opacity", String(Math.min(x / 56, 1)));
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTime, setShowTime] = useState(false);
   const touch = useRef<{ x: number; y: number; active: boolean; timer: ReturnType<typeof setTimeout> | null } | null>(null);
@@ -245,7 +257,7 @@ export function MessageBubble({
   // Touch: swipe right to reply; press and hold for the menu.
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
-    if (!interactive || !t) return;
+    if (!interactive || !t || e.touches.length !== 1) return;
     longPressed.current = false;
     const timer = setTimeout(() => {
       longPressed.current = true;
@@ -269,16 +281,16 @@ export function MessageBubble({
       return;
     }
     if (onReply && dx > 8) start.active = true;
-    if (start.active) setDragX(Math.max(0, Math.min(dx, 80)));
+    if (start.active) moveSwipe(Math.max(0, Math.min(dx, 80)), true);
   };
-  const onTouchEnd = () => {
+  const finishSwipe = (cancelled: boolean) => {
     if (touch.current?.timer) clearTimeout(touch.current.timer);
-    if (onReply && dragX > 56) {
+    if (!cancelled && touch.current?.active && onReply && dragX.current > 56) {
       navigator.vibrate?.(15);
       onReply();
     }
     touch.current = null;
-    setDragX(0);
+    moveSwipe(0, false);
   };
 
   const meta = [
@@ -298,24 +310,22 @@ export function MessageBubble({
       )}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-      onTouchCancel={onTouchEnd}
+      onTouchEnd={() => finishSwipe(false)}
+      onTouchCancel={() => finishSwipe(true)}
       onContextMenu={(e) => {
         if (!interactive) return;
         e.preventDefault();
         setMenuOpen(true);
       }}
     >
-      {dragX > 0 && (
-        <Reply
-          aria-hidden
-          className="absolute left-2 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-          style={{ opacity: Math.min(dragX / 56, 1) }}
-        />
-      )}
+      <Reply
+        ref={swipeArrow}
+        aria-hidden
+        className="loveline-swipe-arrow pointer-events-none absolute left-2 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+      />
       <div
-        className={cn("flex min-w-0 max-w-[78%] flex-col sm:max-w-[65%]", mine ? "items-end" : "items-start")}
-        style={{ transform: dragX ? `translateX(${dragX}px)` : undefined, transition: dragX ? "none" : "transform 150ms" }}
+        ref={swipeBubble}
+        className={cn("loveline-swipe-bubble flex min-w-0 max-w-[78%] flex-col sm:max-w-[65%]", mine ? "items-end" : "items-start")}
       >
         {senderName && !mine && !grouped && (
           <span className="mb-0.5 px-3 text-xs text-muted-foreground">{senderName}<OfficialBadge email={senderEmail} /></span>

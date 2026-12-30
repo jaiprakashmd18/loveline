@@ -53,8 +53,10 @@ export function ViewportSync() {
       }
       // Ignore pinch-zoom: the layout should stay put while zoomed.
       if (Math.abs(vv.scale - 1) > 0.01) return;
-      root.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
-      root.style.setProperty("--vv-top", `${Math.round(vv.offsetTop)}px`);
+      const height = `${Math.round(vv.height)}px`;
+      const top = `${Math.round(vv.offsetTop)}px`;
+      if (root.style.getPropertyValue("--vv-height") !== height) root.style.setProperty("--vv-height", height);
+      if (root.style.getPropertyValue("--vv-top") !== top) root.style.setProperty("--vv-top", top);
       // The on-screen keyboard can only be open while something is being typed in.
       const active = document.activeElement;
       const typing =
@@ -71,8 +73,8 @@ export function ViewportSync() {
       // Keyboard is open when the visible area is well short of that full height.
       const fullHeight = Math.max(baseline, window.innerHeight);
       const keyboardOpen = typing && fullHeight - vv.height > 120;
-      if (keyboardOpen) root.dataset.keyboard = "open";
-      else delete root.dataset.keyboard;
+      if (keyboardOpen && root.dataset.keyboard !== "open") root.dataset.keyboard = "open";
+      else if (!keyboardOpen && root.hasAttribute("data-keyboard")) delete root.dataset.keyboard;
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

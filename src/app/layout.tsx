@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a110e",
+  themeColor: "#100d14",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme before paint. Dark is the default.
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark");if(localStorage.getItem("loveline:palette")==="evergreen")document.documentElement.dataset.palette="evergreen"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

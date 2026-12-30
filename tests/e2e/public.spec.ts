@@ -141,3 +141,36 @@ for (const width of [360, 390]) {
     await expect(page).toHaveURL(/\/login$/);
   });
 }
+
+test("Obsidian and Evergreen palettes fit at 390px and reduced motion is respected", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/login");
+  await page.evaluate(() => {
+    localStorage.removeItem("loveline:palette");
+    localStorage.setItem("theme", "dark");
+  });
+  await page.reload();
+  const palette = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background").trim());
+  expect(await palette()).toBe("#100d14");
+  await page.evaluate(() => localStorage.setItem("loveline:palette", "evergreen"));
+  await page.reload();
+  expect(await palette()).toBe("#0a110e");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "evergreen");
+  await page.evaluate(() => {
+    localStorage.removeItem("loveline:palette");
+    localStorage.setItem("theme", "light");
+  });
+  await page.reload();
+  expect(await palette()).toBe("#fbf7f8");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const motion = await page.evaluate(() => {
+    const control = document.createElement("button");
+    control.className = "loveline-filter";
+    document.body.append(control);
+    const duration = getComputedStyle(control).transitionDuration;
+    control.remove();
+    return duration;
+  });
+  expect(motion.split(",").every(value => parseFloat(value) <= 0.001)).toBe(true);
+});
