@@ -54,16 +54,19 @@ export function Sidebar() {
   }
   const unread = conversations.reduce((total, chat) => total + chat.unread_count, 0);
   const unreadChats = conversations.filter(chat => chat.unread_count > 0).length;
-  const dockItem = "loveline-dock-item relative grid min-h-12 min-w-0 place-items-center gap-1 rounded-2xl px-0.5 py-2 text-[10px] font-semibold leading-tight";
+  const dockItem = "loveline-dock-item relative flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 text-[11px] font-medium leading-tight text-muted-foreground";
   const pendingRequests = usePendingRequests();
 
   return (
     <>
-      <header className="shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 split:pt-5">
-        <div className="flex h-11 items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Image src="/icon.svg" width={40} height={40} alt="" className="shrink-0 rounded-xl ring-1 ring-border" unoptimized />
-            <span className="truncate text-sm font-semibold tracking-wide">{APP_NAME}</span>
+      <header className="shrink-0 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] split:pt-4">
+        <div className="flex min-h-12 items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Image src="/icon.svg" width={32} height={32} alt={APP_NAME} className="shrink-0 rounded-[10px]" unoptimized />
+            <div className="min-w-0">
+              <h1 className="truncate text-[1.65rem] font-semibold leading-none tracking-[-0.045em]">Inbox</h1>
+              {unreadChats > 0 && <p className="mt-1 truncate text-[11px] text-muted-foreground">{unreadChats} unread</p>}
+            </div>
           </div>
           <div className="flex items-center gap-1">
             <DeviceScanner />
@@ -71,8 +74,8 @@ export function Sidebar() {
               <Button
                 asChild
                 variant="ghost"
-                size="icon-sm"
-                className="text-primary hover:bg-transparent"
+                size="icon"
+                className="size-11 text-primary hover:bg-transparent"
                 aria-label={pendingRequests ? `Admin dashboard, ${pendingRequests} access requests waiting` : "Admin dashboard"}
                 title="Admin dashboard"
               >
@@ -88,20 +91,10 @@ export function Sidebar() {
                 </Link>
               </Button>
             )}
+            <Button type="button" size="icon" className="size-11 rounded-full [&_svg]:size-5" onClick={() => setNewOpen(true)} aria-label="New conversation" title="New chat">
+              <Plus aria-hidden />
+            </Button>
           </div>
-        </div>
-        <div className="mb-3 mt-4 flex min-w-0 items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-[clamp(1.875rem,8vw,2.5rem)] font-semibold leading-none tracking-[-0.055em]">Inbox</h1>
-            <p className="mt-1.5 text-xs font-medium text-muted-foreground">{loading ? "Loading conversations…" : unreadChats ? `${unreadChats} unread conversation${unreadChats === 1 ? "" : "s"}` : "All caught up"}</p>
-          </div>
-          <Button type="button" size="icon" className="size-12 rounded-[1.1rem] shadow-sm [&_svg]:size-6" onClick={() => setNewOpen(true)} aria-label="New conversation" title="New chat">
-            <Plus aria-hidden />
-          </Button>
-        </div>
-        <div className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm" className="h-10"><Link href="/discover"><Compass /> Discover</Link></Button>
-          {!isOfficialAccount(access.email) && <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />}
         </div>
         <div className="relative mt-2">
           <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -112,7 +105,7 @@ export function Sidebar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-            className="h-12 rounded-2xl border-border/70 bg-card pl-10 pr-10 text-base pointer-fine:text-[15px]"
+            className="h-11 rounded-xl border-transparent bg-muted pl-10 pr-10 text-base pointer-fine:text-[15px]"
             maxLength={100}
           />
           {query && (
@@ -126,8 +119,12 @@ export function Sidebar() {
             </button>
           )}
         </div>
-        {!query.trim() && <div role="group" aria-label="Filter inbox" className="loveline-inbox-filters mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-muted/70 p-1">
-          {([{ id: "all", label: "All" }, { id: "unread", label: "Unread" }, { id: "pinned", label: "Pinned" }] as const).map(item => <button type="button" key={item.id} aria-pressed={inboxFilter === item.id} onClick={() => setInboxFilter(item.id)} className="loveline-filter min-h-11 truncate rounded-xl px-1 text-xs font-semibold">{item.label}{item.id === "unread" && unreadChats > 0 ? ` (${unreadChats > 99 ? "99+" : unreadChats})` : ""}</button>)}
+        {!query.trim() && <div className="loveline-inbox-shortcuts mt-1 flex min-w-0 flex-wrap items-center gap-1">
+          <Button asChild variant="ghost" size="sm" className="h-11 px-2 text-primary"><Link href="/discover"><Compass /> Discover</Link></Button>
+          {!isOfficialAccount(access.email) && <PartnerInvite prominent={needsPartner} onEmailInvite={openEmailInvite} />}
+        </div>}
+        {!query.trim() && <div role="group" aria-label="Filter inbox" className="loveline-inbox-filters mt-0.5 grid grid-cols-3 gap-1 rounded-xl p-0.5">
+          {([{ id: "all", label: "All" }, { id: "unread", label: "Unread" }, { id: "pinned", label: "Pinned" }] as const).map(item => <button type="button" key={item.id} aria-pressed={inboxFilter === item.id} onClick={() => setInboxFilter(item.id)} className="loveline-filter min-h-10 truncate rounded-lg px-1 text-[13px] font-semibold">{item.label}{item.id === "unread" && unreadChats > 0 ? ` (${unreadChats > 99 ? "99+" : unreadChats})` : ""}</button>)}
         </div>}
       </header>
 
@@ -138,7 +135,7 @@ export function Sidebar() {
       )}
 
       <div className="relative flex min-h-0 flex-1">
-        <nav aria-label="Conversation list" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+        <nav aria-label="Conversation list" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-2 pt-1">
           {query.trim().length >= 2 ? (
             <SearchResults query={query.trim()} onNavigate={() => setQuery("")} />
           ) : (
@@ -147,8 +144,8 @@ export function Sidebar() {
         </nav>
       </div>
 
-      <nav aria-label="Loveline shortcuts" className="loveline-dock mx-3 mt-1 mb-[max(0.75rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-1 rounded-[1.65rem] glass-panel p-1.5">
-        <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => { setQuery(""); setInboxFilter("all"); }} className={dockItem + " bg-primary/15 text-primary"}>
+      <nav aria-label="Loveline shortcuts" className="loveline-dock mx-3 mt-1 mb-[max(0.5rem,env(safe-area-inset-bottom))] grid shrink-0 grid-cols-4 gap-0.5 rounded-2xl p-1">
+        <Link aria-current={params?.conversationId ? undefined : "page"} href="/chat" onClick={() => { setQuery(""); setInboxFilter("all"); }} className={dockItem + " bg-primary/10 !text-primary"}>
           <MessageCircle className="size-5" /> Chats
           {unread > 0 && <span aria-label={`${unread} unread messages`} className="absolute right-1 top-0.5 min-w-4 rounded-full bg-primary px-1 text-[9px] leading-4 text-primary-foreground">{unread > 99 ? "99+" : unread}</span>}
         </Link>

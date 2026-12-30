@@ -29,7 +29,7 @@ import { profileSchema } from "@/lib/validation";
 
 function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-palette"] });
   return () => observer.disconnect();
 }
 
@@ -39,6 +39,15 @@ function useTheme() {
     () => document.documentElement.classList.contains("dark"),
     () => true,
   );
+  const palette = useSyncExternalStore(
+    subscribeTheme,
+    () => document.documentElement.dataset.palette === "evergreen" ? "evergreen" : "obsidian",
+    () => "obsidian",
+  );
+  function setPalette(next: "evergreen" | "obsidian") {
+    document.documentElement.dataset.palette = next;
+    try { localStorage.setItem("loveline:palette", next); } catch { /* Session only. */ }
+  }
   function toggle() {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
@@ -48,7 +57,7 @@ function useTheme() {
       // Storage unavailable (private mode); the choice lasts for this page only.
     }
   }
-  return { dark, toggle };
+  return { dark, toggle, palette, setPalette };
 }
 
 export function SettingsView() {
@@ -58,7 +67,7 @@ export function SettingsView() {
   const [bio, setBio] = useState(access.bio);
   const [saving, setSaving] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const { dark, toggle } = useTheme();
+  const { dark, toggle, palette, setPalette } = useTheme();
 
   async function changePhoto(photo: Blob | null) {
     try {
@@ -168,7 +177,18 @@ export function SettingsView() {
             <CardHeader>
               <CardTitle>Appearance</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="grid gap-4">
+              <div role="group" aria-label="Color palette" className="grid grid-cols-2 gap-2">
+                {([{ id: "obsidian", label: "Obsidian Romance", color: "#e9a0b5", background: "#101014" }, { id: "evergreen", label: "Evergreen", color: "#cdf6b2", background: "#0a110e" }] as const).map(item => (
+                  <button key={item.id} type="button" aria-pressed={palette === item.id} onClick={() => setPalette(item.id)}
+                    className={`loveline-filter grid min-h-24 gap-2 rounded-2xl border p-3 text-left text-xs font-semibold ${palette === item.id ? "border-primary" : "border-border"}`}>
+                    <span className="flex h-9 items-center justify-center rounded-xl" style={{ background: item.background }}>
+                      <span className="h-3 w-12 rounded-full" style={{ background: item.color }} />
+                    </span>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
               <Button variant="outline" onClick={toggle} aria-pressed={!dark}>
                 {dark ? <Sun /> : <Moon />} Switch to {dark ? "light" : "dark"} mode
               </Button>

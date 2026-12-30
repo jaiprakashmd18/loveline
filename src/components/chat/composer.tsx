@@ -26,7 +26,7 @@ export interface ReplyingState {
   text: string;
 }
 
-export const chatControlGlass = "rounded-full glass shadow-[0_3px_12px_rgb(0_0_0/0.10)]";
+export const chatControlGlass = "rounded-full transition-colors hover:bg-accent";
 
 export function Composer({
   disabled,
@@ -359,7 +359,7 @@ export function Composer({
           )}
         </div>
         <form
-          className="flex min-w-0 items-end gap-1.5 rounded-[1.85rem] glass-panel p-1.5 sm:gap-2"
+          className="flex min-w-0 items-end gap-1 rounded-[1.5rem] border bg-card p-1.5 sm:gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();

@@ -2,7 +2,7 @@ export const CHAT_THEMES = {
   "midnight-rose": "Midnight Rose",
   moonlight: "Moonlight",
   ember: "Ember",
-  doomsday: "Doomsday",
+  doomsday: "Noir",
 } as const;
 
 export type SharedChatTheme = keyof typeof CHAT_THEMES;

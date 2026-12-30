@@ -34,7 +34,6 @@ export function AppearanceDialog({
   onOpenChange,
   onChanged,
   sharedTheme,
-  defaultIsDoomsday,
   sharedWallpaper,
   allowSharedTheme,
   onSharedChanged,
@@ -45,7 +44,6 @@ export function AppearanceDialog({
   onOpenChange: (open: boolean) => void;
   onChanged: (next: ChatAppearance) => void;
   sharedWallpaper: string | null;
-  defaultIsDoomsday: boolean;
   sharedTheme: SharedChatTheme | null;
   allowSharedTheme: boolean;
   onSharedChanged: () => Promise<void>;
@@ -147,17 +145,16 @@ export function AppearanceDialog({
               <Button key={id} size="sm" variant={shownTheme === id ? "default" : "outline"}
                 aria-pressed={shownTheme === id} disabled={busy !== null} onClick={() => setThemeChoice(id)}>{name}</Button>
             ))}
-            {defaultIsDoomsday && <p className="text-xs text-muted-foreground">Doomsday is the December default. Choose any theme to change it for both of you.</p>}
-            {sharedTheme && <Button size="sm" variant="ghost" disabled={busy !== null} onClick={() => setThemeChoice(null)}>Use default theme</Button>}
+            <Button size="sm" variant={shownTheme === null ? "default" : "outline"} aria-pressed={shownTheme === null} disabled={busy !== null} onClick={() => setThemeChoice(null)}>App default</Button>
           </div>
         </section>}
-        {allowSharedTheme && <div className={cn("conversation-canvas overflow-hidden rounded-2xl border bg-background", `chat-theme-${shownTheme ?? (defaultIsDoomsday ? "doomsday" : "midnight-rose")}`)}>
+        {allowSharedTheme && <div className={cn("conversation-canvas overflow-hidden rounded-2xl border bg-background", shownTheme ? `chat-theme-${shownTheme}` : undefined)}>
           <div className="relative isolate grid gap-2 overflow-hidden p-3 text-xs">
             {/* eslint-disable-next-line @next/next/no-img-element -- private wallpaper preview */}
             {preview && <img src={preview} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-45" />}
             <span className="w-fit rounded-full bg-background px-2 py-1 font-medium">Chat preview</span>
-            <span className="w-fit rounded-2xl bg-card px-3 py-2">Thinking of you</span>
-            <span className="ml-auto w-fit rounded-2xl bg-primary px-3 py-2 text-primary-foreground">Miss you too</span>
+            <span className="w-fit rounded-2xl bg-bubble-theirs text-bubble-theirs-foreground px-3 py-2">Thinking of you</span>
+            <span className="ml-auto w-fit rounded-2xl bg-bubble-mine px-3 py-2 text-bubble-mine-foreground">Miss you too</span>
           </div>
         </div>}
         {allowSharedTheme && themeChoice !== undefined && <Button disabled={busy !== null} onClick={() => void changeSharedTheme(themeChoice)}>Apply shared theme</Button>}

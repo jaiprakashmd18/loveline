@@ -39,7 +39,7 @@ import { useChat } from "@/components/chat/chat-provider";
 import { enqueue } from "../../../public/offline-outbox.js";
 import { TextOutbox } from "./text-outbox";
 import { CallBack, CallMenuItems } from "./call-provider";
-import { chatControlGlass, Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
+import { Composer, type EditingState, type ReplyingState } from "@/components/chat/composer";
 import { useSharedChatStyle } from "@/hooks/use-shared-chat-style";
 import { ChatSearch } from "@/components/chat/chat-search";
 import { conversationName } from "@/components/chat/conversation-list";
@@ -114,7 +114,7 @@ import type {
   UiMessage,
 } from "@/types/app";
 
-const headerControl = cn(chatControlGlass, "text-primary hover:bg-background/55 focus-visible:bg-background/55 [&_svg]:size-5");
+const headerControl = "loveline-header-control rounded-full text-primary focus-visible:bg-accent [&_svg]:size-5";
 
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 /** A time heading ("Today 7:09 PM") appears after a pause this long. */
@@ -253,14 +253,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [jumpTarget, setJumpTarget] = useState<string | null>(() => searchParams.get("m"));
   const scrollRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
   const atBottomRef = useRef(true);
   const [showLatest, setShowLatest] = useState(false);
   const prevCountRef = useRef(0);
   const prevFirstIdRef = useRef<string | undefined>(undefined);
   const prevScrollHeightRef = useRef(0);
   const [now, setNow] = useState(() => Date.now());
-  const theme = shared.theme ?? (new Date(now).toISOString().startsWith("2026-12") ? "doomsday" : null);
+  const theme = shared.theme;
 
   // Re-evaluate edit eligibility periodically.
   useEffect(() => {
@@ -465,18 +464,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
     return () => observer.disconnect();
   }, [showConversation]);
 
-  useLayoutEffect(() => {
-    const header = headerRef.current;
-    const viewport = scrollRef.current;
-    if (!header || !viewport) return;
-    // Keep room before the oldest message while letting content scroll behind the floating controls.
-    const measure = () => viewport.style.setProperty("--chat-header-height", `${header.offsetHeight}px`);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, [showConversation]);
 
   // Keep scroll anchored: stick to bottom for new messages, preserve position
   // when older messages are prepended.
@@ -505,9 +492,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const onScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    setShowLatest(!atBottomRef.current);
-    prevScrollHeightRef.current = el.scrollHeight;
+    const height = el.scrollHeight;
+    const atBottom = height - el.scrollTop - el.clientHeight < 80;
+    atBottomRef.current = atBottom;
+    setShowLatest(!atBottom);
+    prevScrollHeightRef.current = height;
     if (el.scrollTop < 120 && hasMore && !loadingOlder && !loading) void loadOlder();
   }, [hasMore, loadingOlder, loading, loadOlder]);
 
@@ -517,7 +506,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
     if (messages.some((m) => m.id === jumpTarget)) {
       atBottomRef.current = false;
       const el = document.getElementById(`message-${jumpTarget}`);
-      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       el?.setAttribute("data-highlighted", "true");
       const t = setTimeout(() => {
         el?.removeAttribute("data-highlighted");
@@ -576,7 +565,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
 
   return (
     <>
-      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", theme ? `chat-theme-${theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : !appearance.wallpaper_path && "chat-theme-midnight-rose")}>
+      <div className={cn("conversation-canvas relative flex min-h-0 flex-1 flex-col", theme ? `chat-theme-${theme}` : appearance.bubble_color ? `bubble-${appearance.bubble_color}` : undefined)}>
         {wallpaperUrl && (
           <div
             aria-hidden
@@ -588,10 +577,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
         )}
         <HeartBurst burst={burst} emojis={burstEmojis} />
         <header
-          ref={headerRef}
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-transparent [&>*]:pointer-events-auto pt-[max(0.625rem,env(safe-area-inset-top))] split:pt-3"
+          className="loveline-conversation-header relative z-20 shrink-0 pt-[env(safe-area-inset-top)] split:pt-1"
         >
-          <div className="flex min-h-14 min-w-0 items-center gap-1.5 px-2.5 pb-2 sm:px-5">
+          <div className="flex min-h-14 min-w-0 items-center gap-1 px-2 py-1 sm:px-4">
             <Link
               href="/chat"
               aria-label="Back to conversations"
@@ -608,14 +596,14 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <button
                 type="button"
                 onClick={() => setInfoOpen(true)}
-                className={cn(chatControlGlass, "flex h-11 min-w-0 flex-1 items-center gap-2 pl-1.5 pr-2 text-left")}
+                className={cn(headerControl, "flex h-12 min-w-0 flex-1 items-center gap-2 pl-1 pr-1 text-left !text-foreground")}
                 aria-label={`${title}: ${isGroup ? "group info" : "contact info"}`}
               >
                 <span className="relative shrink-0">
                   {isGroup ? (
-                    <GroupAvatar path={summary.avatar_path} name={title} className="size-8 ring-1 ring-border/50" />
+                    <GroupAvatar path={summary.avatar_path} name={title} className="size-9 ring-1 ring-border/50" />
                   ) : (
-                    <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-8 ring-1 ring-border/50" />
+                    <Avatar name={title} seed={summary.other_user_id} path={summary.other_avatar_path} className="size-9 ring-1 ring-border/50" />
                   )}
                   {!isGroup && moods.find((m) => m.user_id === summary.other_user_id) && (
                     <span
@@ -657,13 +645,13 @@ export function ConversationView({ conversationId }: { conversationId: string })
               </div>
             )}
             {!isGroup && !officialUpdates && summary && (
-              <Button asChild size="icon" variant="ghost" className={cn(headerControl, "size-11 shrink-0 [@media(max-width:360px)]:hidden")}>
+              <Button asChild size="icon" variant="ghost" className={cn(headerControl, "size-11 shrink-0 [@media(max-width:400px)]:hidden")}>
                 <Link href={`/chat/${conversationId}/space`} aria-label="Our Space" title="Our Space"><Heart /></Link>
               </Button>
             )}
             <div className="shrink-0">
               {summary && (
-                <div className="flex h-11 items-center gap-1.5">
+                <div className="flex h-11 items-center gap-0.5">
                 {!isGroup && !officialUpdates && !otherInactive && summary.other_user_id && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -728,7 +716,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                       <Search /> Search in chat
                     </DropdownMenuItem>
                     {!officialUpdates && <>
-                    {!isGroup && <DropdownMenuItem asChild className="hidden [@media(max-width:360px)]:flex"><Link href={`/chat/${conversationId}/space`}><Heart /> Our Space</Link></DropdownMenuItem>}
+                    {!isGroup && <DropdownMenuItem asChild className="hidden [@media(max-width:400px)]:flex"><Link href={`/chat/${conversationId}/space`}><Heart /> Our Space</Link></DropdownMenuItem>}
                     <div className="sm:hidden">
                       {!otherInactive && TAPS.map(tap => (
                         <DropdownMenuItem key={tap.kind} onSelect={() => void nudge(tap.kind)}>
@@ -854,7 +842,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
         <div
           ref={scrollRef}
           onScroll={onScroll}
-          className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 pt-[calc(var(--chat-header-height,4rem)+0.75rem)] scroll-pt-[var(--chat-header-height,4rem)]"
+          className="loveline-chat-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pb-3 pt-2 scroll-pt-5"
           role="log"
           aria-live="polite"
           aria-relevant="additions"
@@ -904,7 +892,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 )}
                 {dateSections.map(({ start, end }) => (
                   <section key={messages[start]!.id} className="mb-2">
-                    <p className="pointer-events-none sticky top-[calc(var(--chat-header-height,4rem)+0.25rem)] z-10 mb-1 pt-2 text-center text-xs font-medium">
+                    <p className="pointer-events-none sticky top-0 z-10 mb-1 pt-2 text-center text-xs font-medium">
                       <span className="loveline-date-chip inline-block rounded-full px-3 py-1 text-[11px] font-semibold">{formatTimeHeader(messages[start]!.created_at)}</span>
                     </p>
                     {messages.slice(start, end).map((m, offset) => {
@@ -1123,7 +1111,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
         conversationId={conversationId}
         appearance={appearance}
         sharedTheme={shared.theme}
-        defaultIsDoomsday={theme === "doomsday" && shared.theme === null}
         sharedWallpaper={shared.wallpaper}
         allowSharedTheme={summary?.kind === "direct"}
         onSharedChanged={shared.refresh}

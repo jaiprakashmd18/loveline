@@ -1,4 +1,4 @@
-import { SeasonalSnow } from "@/components/seasonal-snow";
+import { ThemeChrome } from "@/components/pwa/theme-chrome";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { NativeBridge } from "@/components/native/native-bridge";
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a110e",
+  themeColor: "#101014",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 };
 
 // Applies the saved theme before paint. Dark is the default.
-const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark");if(localStorage.getItem("loveline:palette")==="evergreen")document.documentElement.dataset.palette="evergreen"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
-        <SeasonalSnow />
+        <ThemeChrome />
         <Toaster
           theme="dark"
           position="top-center"

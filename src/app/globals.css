@@ -78,6 +78,74 @@
   --glass-shadow: 0 12px 40px rgb(0 0 0 / 0.55);
 }
 
+/* Obsidian Romance is the signature palette; Evergreen keeps the original
+   seasonal colors. Conversation-level themes still override inherited tokens. */
+:root:not([data-palette="evergreen"]) {
+  --background: #fbf7f8;
+  --foreground: #291e27;
+  --grouped: #f3edf1;
+  --card: #fffafc;
+  --card-foreground: #291e27;
+  --popover: #fffafc;
+  --popover-foreground: #291e27;
+  --primary: #9b315c;
+  --primary-foreground: #fff8fb;
+  --secondary: #f0e3eb;
+  --secondary-foreground: #291e27;
+  --muted: #f1e8ee;
+  --muted-foreground: #735d6d;
+  --accent: #f3dce9;
+  --accent-foreground: #291e27;
+  --border: #e4d4df;
+  --input: #f0e5eb;
+  --ring: #9b315c;
+  --bubble-mine: #9b315c;
+  --bubble-mine-foreground: #fff8fb;
+  --bubble-theirs: #f0e3eb;
+  --bubble-theirs-foreground: #291e27;
+  --sidebar: #f9f4f7;
+  --glass: rgb(255 250 252 / 0.88);
+  --glass-strong: rgb(255 250 252 / 0.96);
+  --glass-border: rgb(115 63 95 / 0.13);
+}
+:root.dark:not([data-palette="evergreen"]) {
+  --background: #101014;
+  --foreground: #f5f3f5;
+  --grouped: #101014;
+  --card: #19191f;
+  --card-foreground: #f5f3f5;
+  --popover: #202027;
+  --popover-foreground: #f5f3f5;
+  --primary: #e9a0b5;
+  --primary-foreground: #301722;
+  --secondary: #292930;
+  --secondary-foreground: #f5f3f5;
+  --muted: #202028;
+  --muted-foreground: #aaa7b1;
+  --accent: #2b252d;
+  --accent-foreground: #f5f3f5;
+  --border: #33323a;
+  --input: #212128;
+  --ring: #e9a0b5;
+  --bubble-mine: #843b59;
+  --bubble-mine-foreground: #fff7fb;
+  --bubble-theirs: #27272f;
+  --bubble-theirs-foreground: #f5f3f5;
+  --sidebar: #101014;
+  --glass: rgb(25 25 31 / 0.9);
+  --glass-strong: rgb(32 32 39 / 0.97);
+  --glass-border: rgb(230 226 235 / 0.12);
+  --glass-shadow: 0 8px 28px rgb(0 0 0 / 0.32);
+}
+
+:root {
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-fast: 140ms;
+  --motion-settle: 220ms;
+  color-scheme: light;
+  background-color: var(--background);
+}
+:root.dark { color-scheme: dark; }
 
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto,
@@ -199,22 +267,22 @@
  */
 @utility glass {
   background-color: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
-  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
   border: 1px solid var(--glass-border);
 }
 @utility glass-panel {
   background-color: var(--glass-strong);
-  -webkit-backdrop-filter: blur(30px) saturate(1.9);
-  backdrop-filter: blur(30px) saturate(1.9);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
 /* Bars that span the screen: glass without the floating shadow. */
 @utility glass-bar {
   background-color: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
-  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
 }
 /* People who ask their device for less transparency get solid surfaces. */
 @media (prefers-reduced-transparency: reduce) {
@@ -286,9 +354,8 @@ html[data-keyboard="open"] .app-shell {
 .conversation-canvas {
   background-color: var(--grouped);
   background-image:
-    radial-gradient(ellipse at 80% 100%, color-mix(in oklab, var(--bubble-mine) 20%, transparent), transparent 68%),
-    radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1px);
-  background-size: auto, 20px 20px;
+    radial-gradient(ellipse at 85% 100%, color-mix(in oklab, var(--bubble-mine) 8%, transparent), transparent 70%);
+  background-size: auto;
 }
 
 .chat-theme-midnight-rose,
@@ -333,71 +400,70 @@ html[data-keyboard="open"] .app-shell {
   --theme-glow: #51261c;
 }
 
+/* Keep the saved database key for old conversations, but replace the
+   seasonal Doomsday artwork with a timeless, neutral Noir theme. */
 .chat-theme-doomsday {
-  --foreground: #f0fbef;
-  --background: #0a1713;
-  --muted: #1b3027;
-  --muted-foreground: #c5d8c8;
-  --primary: #bbdf91;
-  --bubble-mine: #345437;
-  --bubble-theirs: #20352e;
-  background-image: linear-gradient(#07161050, #06141188), url("/doomsday.webp");
-  background-position: center 48%;
-  background-repeat: no-repeat;
-  background-size: cover;
+  --foreground: #f5f3f5;
+  --background: #101014;
+  --muted: #202028;
+  --muted-foreground: #aaa7b1;
+  --primary: #e9a0b5;
+  --bubble-mine: #843b59;
+  --bubble-theirs: #27272f;
+  --theme-glow: #281d27;
+  background-image: radial-gradient(ellipse at 75% 100%, var(--theme-glow), transparent 75%);
 }
-
 html:not(.dark) .chat-theme-doomsday {
-  --foreground: #16291e;
-  --background: #eff6e9;
-  --muted: #dcebd7;
-  --muted-foreground: #314d3b;
-  --primary: #2d5739;
-  --primary-foreground: #f8fbf5;
-  --bubble-mine: #30583b;
-  --bubble-mine-foreground: #f8fbf5;
-  --bubble-theirs: #f3f8f0;
-  --bubble-theirs-foreground: #16291e;
-  background-image: linear-gradient(#eff6e9ed, #eff6e9d6), url("/doomsday.webp");
+  --foreground: #291e27;
+  --background: #fbf7f8;
+  --muted: #f1e8ee;
+  --muted-foreground: #735d6d;
+  --primary: #9b315c;
+  --primary-foreground: #fff8fb;
+  --bubble-mine: #9b315c;
+  --bubble-mine-foreground: #fff8fb;
+  --bubble-theirs: #f0e3eb;
+  --bubble-theirs-foreground: #291e27;
+  background-image: none;
 }
 
-.seasonal-snow {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  overflow: hidden;
-  pointer-events: none;
+/* Stable matte surfaces: colour comes from content and selected controls. */
+.loveline-inbox { background: var(--sidebar); }
+.loveline-page { background-image: none; }
+.loveline-filter, .loveline-dock-item { transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.loveline-filter:active, .loveline-dock-item:active { transform: scale(0.97); }
+.loveline-chat-row { transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), transform var(--motion-settle) var(--motion-ease); }
+.loveline-swipe-bubble { transition: transform var(--motion-settle) var(--motion-ease); transform: var(--swipe-transform, none); }
+.loveline-chat-row[data-dragging], .loveline-swipe-bubble[data-dragging] { transition: none; }
+.loveline-swipe-arrow { opacity: var(--swipe-opacity, 0); }
+.loveline-row-actions { visibility: hidden; transition: visibility 0s var(--motion-settle); }
+[data-open="true"] > .loveline-row-actions, [data-swiping] > .loveline-row-actions { visibility: visible; transition-delay: 0s; }
+[data-swiping] > .loveline-row-more { visibility: hidden; }
+.loveline-chat-scroll { overscroll-behavior-y: contain; }
+:root:not([data-palette="evergreen"]) .login-brand {
+  background: radial-gradient(ellipse at 15% 100%, #70314e 0%, transparent 58%),
+    radial-gradient(ellipse at 100% 0%, #332139 0%, transparent 58%), #100d14;
 }
-
-.seasonal-snow span {
-  position: absolute;
-  top: -8px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #effcf8;
-  box-shadow: 0 0 3px #223f36;
-  animation: seasonal-snowfall linear infinite;
-}
-
-@keyframes seasonal-snowfall {
-  from { transform: translate(0, 0); }
-  to { transform: translate(25px, calc(100dvh + 12px)); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .seasonal-snow { display: none; }
+  .loveline-filter:active, .loveline-dock-item:active { transform: none; }
 }
-
-/* Refined Loveline surfaces, without replacing the seasonal Doomsday palette. */
-.loveline-inbox, .loveline-page { background-image: radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 48%); }
-.loveline-filter, .loveline-dock-item, .loveline-chat-row { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
-.loveline-filter[aria-pressed="true"] { color: var(--primary); background: var(--card); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+.loveline-filter[aria-pressed="true"] { color: var(--primary); background: var(--accent); }
 .loveline-filter:not([aria-pressed="true"]) { color: var(--muted-foreground); }
 .loveline-filter:hover, .loveline-dock-item:hover { background-color: var(--accent); }
-.loveline-dock { box-shadow: 0 5px 24px rgb(0 0 0 / 0.16); }
-.loveline-chat-row { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.loveline-dock { background: var(--card); border: 1px solid var(--glass-border); box-shadow: 0 4px 18px rgb(0 0 0 / 0.12); }
+.loveline-inbox-filters .loveline-filter[aria-pressed="true"] { background: var(--accent); color: var(--primary); }
+.loveline-chat-row { box-shadow: none; }
+.loveline-inbox-list > li + li { border-top: 1px solid color-mix(in oklab, var(--border) 66%, transparent); }
+.loveline-inbox-row { background-color: var(--sidebar); }
+.loveline-inbox-row[aria-current="page"] { background-color: var(--accent); }
+.loveline-partner-row { background: color-mix(in oklab, var(--primary) 9%, var(--sidebar)); }
+.loveline-conversation-header { background-color: color-mix(in oklab, var(--background) 96%, var(--foreground)); border-bottom: 1px solid var(--glass-border); }
+.loveline-header-control { background: transparent; border: 0; box-shadow: none; }
+.loveline-header-control:hover { background: var(--accent); }
+.loveline-conversation-header .loveline-header-control:active { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) { .loveline-conversation-header .loveline-header-control:active { transform: none; } }
 .loveline-chat-row:active { background-color: var(--accent); }
-.loveline-date-chip { color: var(--foreground); background-color: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); backdrop-filter: blur(12px); }
+.loveline-date-chip { color: var(--foreground); background-color: color-mix(in oklab, var(--background) 88%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); backdrop-filter: none; }
 .chat-theme-midnight-rose, .chat-theme-moonlight, .chat-theme-ember, .chat-theme-doomsday {
   --card: color-mix(in oklab, var(--background) 82%, var(--primary));
   --card-foreground: var(--foreground);
@@ -413,11 +479,11 @@ html:not(.dark) .chat-theme-doomsday {
   --glass-strong: color-mix(in oklab, var(--background) 92%, transparent);
   --glass-border: color-mix(in oklab, var(--foreground) 16%, transparent);
 }
-html:not(.dark) .chat-theme-doomsday { --primary-foreground: #f8fbf5; }
+html:not(.dark) .chat-theme-doomsday { --primary-foreground: #fff8fb; }
 .loveline-call-sheet { background-image: radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 55%); }
 @media (prefers-reduced-transparency: reduce) { .loveline-date-chip { background: var(--background); backdrop-filter: none; } }
 @media (max-height: 500px) { .loveline-dock-item { min-height: 40px; padding-block: 3px; } }
 
 /* Search stays usable when the on-screen keyboard takes most of the viewport. */
-html[data-keyboard="open"] .loveline-dock { display: none; }
+html[data-keyboard="open"] .loveline-dock, html[data-keyboard="open"] .loveline-inbox-shortcuts, html[data-keyboard="open"] .loveline-inbox-filters { display: none; }
 @media (max-height: 500px) { .loveline-inbox header { padding-top: 0.5rem; padding-bottom: 0.5rem; } }
