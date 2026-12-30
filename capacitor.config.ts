@@ -20,7 +20,7 @@ const config: CapacitorConfig = {
   appName: "Loveline",
   // Only the offline page lives in the app; everything else loads from SERVER_URL.
   webDir: "mobile/www",
-  backgroundColor: "#000000",
+  backgroundColor: "#101014",
   appendUserAgent: "GhostlineApp",
   server: {
     url: SERVER_URL,
@@ -51,7 +51,7 @@ const config: CapacitorConfig = {
       launchShowDuration: 1500,
       launchAutoHide: true,
       launchFadeOutDuration: 300,
-      backgroundColor: "#000000",
+      backgroundColor: "#101014",
       showSpinner: false,
       androidScaleType: "CENTER_CROP",
       splashFullScreen: false,

@@ -48,7 +48,7 @@ export function PartnerInvite({ prominent, onEmailInvite }: { prominent: boolean
   }
 
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger asChild><Button variant={prominent ? "default" : "outline"} size={prominent ? "default" : "sm"}>Invite your partner</Button></DialogTrigger>
+    <DialogTrigger asChild><Button variant={prominent ? "default" : "ghost"} size="sm" className="h-11 px-2.5">Invite your partner</Button></DialogTrigger>
     <DialogContent aria-describedby={undefined}>
       <DialogTitle>Invite your partner</DialogTitle>
       <p className="text-sm text-muted-foreground">Share this link privately with your partner. It expires after seven days or when they accept. Creating a new link replaces the previous one.</p>

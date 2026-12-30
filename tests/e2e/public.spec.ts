@@ -152,7 +152,9 @@ test("Obsidian and Evergreen palettes fit at 390px and reduced motion is respect
   });
   await page.reload();
   const palette = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background").trim());
-  expect(await palette()).toBe("#100d14");
+  expect(await palette()).toBe("#101014");
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#101014");
+  await expect(page.locator(".seasonal-snow")).toHaveCount(0);
   await page.evaluate(() => localStorage.setItem("loveline:palette", "evergreen"));
   await page.reload();
   expect(await palette()).toBe("#0a110e");
@@ -163,6 +165,7 @@ test("Obsidian and Evergreen palettes fit at 390px and reduced motion is respect
   });
   await page.reload();
   expect(await palette()).toBe("#fbf7f8");
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute("content", "#fbf7f8");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   const motion = await page.evaluate(() => {
     const control = document.createElement("button");

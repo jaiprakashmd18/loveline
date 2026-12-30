@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { OfficialBadge } from "@/components/official-badge";
@@ -73,9 +74,12 @@ export default function FounderChat() {
     }
   }
   return <>
-    <header className="pt-safe flex items-center gap-3 border-b p-4">
-      <Link className="inline-flex min-h-11 items-center text-primary" href="/chat">← Inbox</Link>
-      <h1 className="font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></h1>
+    <header className="loveline-conversation-header flex shrink-0 items-center gap-2 px-2 pb-1 pt-[max(0.25rem,env(safe-area-inset-top))] split:pt-1">
+      <Link className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-primary" href="/chat" aria-label="Back to conversations"><ChevronLeft className="size-5" /></Link>
+      <div className="min-w-0">
+        <h1 className="truncate text-base font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></h1>
+        <p className="truncate text-xs text-muted-foreground">Official updates</p>
+      </div>
     </header>
     <section aria-label="Founder updates" className="conversation-canvas flex-1 space-y-3 overflow-auto p-4">
       <p className="text-sm">Official updates from Jai Prakash, founder of Loveline.</p>

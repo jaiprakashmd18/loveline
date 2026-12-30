@@ -80,7 +80,7 @@ export function DeviceScanner() {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild>
-      <Button size="icon" variant="ghost" className="glass size-11 text-primary [&_svg]:size-5" aria-label="Link a device" title="Link a device"><ScanQrCode aria-hidden /></Button>
+      <Button size="icon" variant="ghost" className="size-11 text-primary [&_svg]:size-5" aria-label="Link a device" title="Link a device"><ScanQrCode aria-hidden /></Button>
     </DialogTrigger>
     <DialogContent aria-describedby={undefined}>
       <DialogTitle>Link a device</DialogTitle>

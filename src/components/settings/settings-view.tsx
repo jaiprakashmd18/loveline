@@ -179,7 +179,7 @@ export function SettingsView() {
             </CardHeader>
             <CardContent className="grid gap-4">
               <div role="group" aria-label="Color palette" className="grid grid-cols-2 gap-2">
-                {([{ id: "obsidian", label: "Obsidian Romance", color: "#ff95b8", background: "#100d14" }, { id: "evergreen", label: "Evergreen", color: "#cdf6b2", background: "#0a110e" }] as const).map(item => (
+                {([{ id: "obsidian", label: "Obsidian Romance", color: "#e9a0b5", background: "#101014" }, { id: "evergreen", label: "Evergreen", color: "#cdf6b2", background: "#0a110e" }] as const).map(item => (
                   <button key={item.id} type="button" aria-pressed={palette === item.id} onClick={() => setPalette(item.id)}
                     className={`loveline-filter grid min-h-24 gap-2 rounded-2xl border p-3 text-left text-xs font-semibold ${palette === item.id ? "border-primary" : "border-border"}`}>
                     <span className="flex h-9 items-center justify-center rounded-xl" style={{ background: item.background }}>

@@ -124,9 +124,9 @@ export function ConversationList({
 
   if (loading) {
     return (
-      <ul aria-busy="true" className="space-y-2 px-3">
+      <ul aria-busy="true" className="loveline-inbox-list px-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <li key={i} className="flex min-h-[76px] items-center gap-3 rounded-2xl border bg-card/60 p-3">
+          <li key={i} className="flex min-h-[64px] items-center gap-3 px-2 py-2">
             <Skeleton className="size-11 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-3.5 w-2/5" />
@@ -152,9 +152,9 @@ export function ConversationList({
 
   return (
     <>
-      <ul className="space-y-2 px-3 pb-4">
+      <ul className="loveline-inbox-list px-3 pb-2">
         {showFounder && <li>
-          <Link href="/chat/founder" className="loveline-chat-row flex min-h-[76px] items-center gap-3 rounded-[1.25rem] border border-primary/20 bg-primary/5 p-3">
+          <Link href="/chat/founder" className="loveline-chat-row loveline-inbox-row flex min-h-[64px] items-center gap-3 rounded-xl px-2 py-2 hover:bg-accent">
             <Avatar name="Loveline Founder" seed="founder" className="size-11" />
             <div className="min-w-0 flex-1"><p className="truncate font-semibold">Loveline Founder <OfficialBadge email={FOUNDER_EMAIL} /></p>
             <p className="truncate text-xs text-muted-foreground">Official updates from Jai Prakash</p></div>
@@ -273,7 +273,7 @@ function ConversationRow({
   }
 
   return (
-    <li ref={rowRef} data-open={open} className="group/row relative overflow-hidden rounded-[1.25rem]">
+    <li ref={rowRef} data-open={open} className="group/row relative overflow-hidden">
       {/* Swipe actions sit behind the conversation link. */}
       <div
         className="loveline-row-actions absolute inset-y-0 right-0 flex items-stretch gap-2 pr-2"
@@ -317,19 +317,19 @@ function ConversationRow({
         onTouchCancel={resetSwipe}
         style={{ transform: `translate3d(var(--row-swipe-x, ${open ? -ACTIONS_WIDTH : 0}px), 0, 0)` }}
         className={cn(
-          "loveline-chat-row relative z-10 flex touch-pan-y items-center gap-3 rounded-[1.25rem] border border-border/60 bg-card min-h-[76px] p-3 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-10 pointer-fine:hover:bg-accent",
-          active && "border-primary/50 bg-primary/10 pointer-fine:hover:bg-accent", unread && "border-primary/25", pinned && "loveline-partner-row border-primary/40",
+          "loveline-chat-row loveline-inbox-row relative z-10 flex min-h-[64px] touch-pan-y items-center gap-3 rounded-xl px-2 py-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent pointer-fine:pr-10 pointer-fine:hover:bg-accent",
+          active && "bg-accent", pinned && "loveline-partner-row",
         )}
       >
         <span className="relative shrink-0">
           {c.kind === "group" ? (
-            <GroupAvatar path={c.avatar_path} name={name} className="size-12" />
+            <GroupAvatar path={c.avatar_path} name={name} className="size-11" />
           ) : (
             <Avatar
               name={name}
               seed={c.other_user_id}
               path={c.other_avatar_path}
-              className={cn("size-12", !c.other_is_active && "opacity-50")}
+              className={cn("size-11", !c.other_is_active && "opacity-50")}
             />
           )}
           {online && (
@@ -348,7 +348,7 @@ function ConversationRow({
               </time>
             )}
           </div>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-0.5 flex items-center gap-2">
             <p className={cn("min-w-0 flex-1 truncate text-sm leading-5", unread ? "text-foreground" : "text-muted-foreground")}>
               {preview(c, myId)}
             </p>
